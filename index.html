@@ -100,6 +100,7 @@ main{padding:clamp(14px,2.5vw,28px)}
   <button data-p="dash" class="on"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/></svg><span data-i="nDash">Tổng quan</span></button>
   <button data-p="data"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3v12m0 0-4-4m4 4 4-4"/><path d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></svg><span data-i="nData">Dữ liệu &amp; cấu hình</span></button>
   <button data-p="dumez"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 21V9l9-6 9 6v12"/><path d="M9 21v-6h6v6"/></svg><span data-i="nDumez">YC xuất Dumez → CN</span></button>
+  <button data-p="kt"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 20h20M4 20V8l5-3 5 3v12M14 12h6v8"/><path d="M17 3v6M14 6l3 3 3-3"/></svg><span data-i="nKt">Kho tổng → CN</span><span class="cnt" id="ktCnt" hidden></span></button>
   <button data-p="site"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2v20M8 22h8M7 6l5 4 5-4M5 11l7 5 7-5"/></svg><span data-i="nSite">YC xuất CN → Trạm</span></button>
   <button data-p="ctl"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 11l3 3 8-8"/><path d="M20 12v7a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h9"/></svg><span data-i="nCtl">Kiểm soát phiếu</span></button>
   <button data-p="warn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3 2 21h20L12 3z"/><path d="M12 10v5M12 18h.01"/></svg><span data-i="nWarn">Cảnh báo</span><span class="cnt" id="warnCnt" hidden></span></button>
@@ -180,6 +181,10 @@ main{padding:clamp(14px,2.5vw,28px)}
    <label><span data-i="cDumezName">Tên kho tổng trong tổng xuất (regex)</span><br><input type="text" id="cDumezName" style="width:190px"></label>
    <label><span data-i="cRot">Mã kho ROT</span><br><input type="text" id="cRot" style="width:170px"></label>
    <label><span data-i="cRotName">Tên kho ROT trong tổng xuất (regex)</span><br><input type="text" id="cRotName" style="width:200px"></label>
+   <label><span>Nguồn Dumez (regex)</span><br><input type="text" data-kt="Dumez" style="width:160px"></label>
+   <label><span>Nguồn Dumez Reuse</span><br><input type="text" data-kt="Dumez Reuse" style="width:160px"></label>
+   <label><span>Nguồn Madeline NEW</span><br><input type="text" data-kt="Madeline NEW" style="width:220px"></label>
+   <label><span>Nguồn Madeline ROT</span><br><input type="text" data-kt="Madeline ROT" style="width:200px"></label>
    <label><span data-i="cCons">Mã công trình</span><br><input type="text" id="cCons" style="width:150px" title="{SITE}=BTS_CODE, {NAME}=BTS_NAME"></label>
    <label><span data-i="cDC">Từ khoá QĐ</span><br><input type="text" id="cDC" style="width:170px" placeholder="390623"></label>
   </div>
@@ -197,6 +202,18 @@ main{padding:clamp(14px,2.5vw,28px)}
   <button class="btn" id="dDown"><span data-i="dlDumez">Tải file YC xuất Dumez (.xls)</span></button><span class="mut" id="dSum"></span></div>
   <p class="mut" style="margin:10px 0 0" data-i="dumezHint">"Đã chuyển" = phiếu kho tổng → kho chi nhánh trong tổng xuất (lọc theo từ khoá QĐ). Sửa được ô SL YC. Dòng 0 không vào file.</p></div>
  <div class="card tbl"><table><thead><tr><th data-i="hProv">Tỉnh</th><th data-i="hWhR">Kho nhận</th><th data-i="hCode">Mã hàng</th><th data-i="hName">Tên hàng</th><th class="n" data-i="hPlan">Kế hoạch</th><th class="n" data-i="hDone">Đã chuyển</th><th class="n" data-i="hReq">SL YC</th><th class="n">NEW</th><th class="n">ROT</th><th data-i="hStockW">Cảnh báo tồn</th></tr></thead><tbody id="dBody"></tbody></table></div>
+</section>
+
+<section id="p-kt" hidden>
+ <div class="chips" id="ktChips"></div>
+ <div class="card"><div class="row">
+  <label><span data-i="hProv">Tỉnh</span> <select id="kProv"></select></label>
+  <label><span data-i="ktSrcL">Nguồn</span> <select id="kSrc"></select></label>
+  <input type="text" id="kQ" data-ph="searchKt" placeholder="Tìm vật tư / số phiếu…" style="width:200px">
+  <button class="btn" id="kDown" data-i="dlKt">Tải báo cáo kho tổng → CN (.xlsx)</button></div>
+  <p class="mut" style="margin:10px 0 0" data-i="ktHint">So sánh phiếu xuất từ Dumez, Dumez Reuse, Madeline NEW, Madeline ROT xuống kho chi nhánh (kho CN mới và kho thu hồi CN) với tổng kế hoạch lắp đặt của từng tỉnh. Lọc theo từ khoá QĐ ở trang Dữ liệu. Bấm một dòng để xem từng phiếu.</p></div>
+ <div class="card"><h3 data-i="ktProv">Tiến độ chuyển hàng theo chi nhánh</h3><div id="ktBars"></div></div>
+ <div class="card tbl"><table><thead><tr id="ktHead"></tr></thead><tbody id="ktBody"></tbody></table></div>
 </section>
 
 <section id="p-site" hidden>
@@ -257,7 +274,7 @@ tr.det td{background:color-mix(in srgb,var(--or2) 45%,transparent);font-size:13p
 const API_URL='https://script.google.com/macros/s/AKfycbySa9F_BmKmTvSFggZc6aGOQ5c5oK0EAjziiOFu645wbG2XHye_mEpNAMKN5uudVgQ/exec';
 
 const PROVS=['ART','CEN','NOR','NOT','OUE1','OUE2','OUE3','SUD'];
-const DEF_CFG={madeName:'Madeline',dzName:"DUMEZ|Natcom Company|Head Office|KCS|LIQUIDATION|THANH L",recName:"Company' Reuse|ROTATIONAL|DUMEZ",dumez:'NATCOM_NEW',dumezName:'Stocks DUMEZ',rot:'NATCOM_ROTATIONAL1',rotName:'ROTATIONAL Stock of Natcom',cons:'{SITE}',dc:'',
+const DEF_CFG={ktSrc:{'Dumez':'Stocks DUMEZ','Dumez Reuse':"Company' Reuse",'Madeline NEW':'NEW Stock of Natcom at Madeline','Madeline ROT':'ROTATIONAL Stock of Natcom'},madeName:'Madeline',dzName:"DUMEZ|Natcom Company|Head Office|KCS|LIQUIDATION|THANH L",recName:"Company' Reuse|ROTATIONAL|DUMEZ",dumez:'NATCOM_NEW',dumezName:'Stocks DUMEZ',rot:'NATCOM_ROTATIONAL1',rotName:'ROTATIONAL Stock of Natcom',cons:'{SITE}',dc:'',
  prov:{ART:{wh:'ART_NEW',grp:'SVG_ART',empD:'',empS:'',re:'ARTIBONITE'},
   CEN:{wh:'CEN_NEW',grp:'SVG_CEN',empD:'',empS:'',re:'CENTRE'},
   NOR:{wh:'NOR_NEW',grp:'SVG_NOR',empD:'',empS:'',re:'SUCCURSALE NORD \\\\'},
@@ -368,18 +385,20 @@ function analyze(plan,exps,cfg,imps){
  const provOf=n=>{for(const p of PROVS){const re=cfg.prov[p]&&cfg.prov[p].re;if(!re)continue;try{if(new RegExp(re,'i').test(n))return p}catch(e){}}return ''};
  const provOfAny=n=>{const p=provOf(n);if(p)return p;const m=S(n).toUpperCase().match(/\b(ART|CEN|NORD OUEST|NOR|NORD|NOT|SUD|OUE0?([123])|OUEST ?([123]))\b/);if(!m)return '';const k=m[1];if(/NORD OUEST|NOT/.test(k))return 'NOT';if(/NOR/.test(k))return 'NOR';const d=m[2]||m[3];return d?'OUE'+d:k};
  const rx=s=>{try{return new RegExp(s||'^$','i')}catch(e){return /^$/}};
- const dumezRe=rx([cfg.dumezName,cfg.rotName].filter(Boolean).join('|')),companyRe=rx(cfg.recName||"Company' Reuse|ROTATIONAL|DUMEZ");
+ const KT=cfg.ktSrc||DEF_CFG.ktSrc,KTK=Object.keys(KT),ktOf=n=>{for(const k of KTK)if(KT[k]&&rx(KT[k]).test(n))return k;return ''};
+ const dumezRe=rx([cfg.dumezName,cfg.rotName].concat(Object.values(KT)).filter(Boolean).join('|')),companyRe=rx(cfg.recName||"Company' Reuse|ROTATIONAL|DUMEZ");
  const Z=()=>plan.mats.map(()=>0),act=plan.sites.map(Z),rcv=plan.sites.map(Z);
  const mdRe=rx(cfg.madeName||'Madeline'),dzRe=rx(cfg.dzName||"DUMEZ|Natcom Company|Head Office|KCS|LIQUIDATION|THANH L");
  const destOf=n=>mdRe.test(n)?'Madeline':dzRe.test(n)?'Dumez':(provOfAny(n)?'CN':'Khác');
  const inBy={};PROVS.forEach(p=>inBy[p]={CN:Z(),Dumez:Z(),Madeline:Z(),'Khác':Z()});const rzBy={};PROVS.forEach(p=>rzBy[p]={Dumez:Z(),Madeline:Z()});
  const slips=plan.sites.map(()=>plan.mats.map(()=>new Set())),siteSlips=plan.sites.map(()=>new Set()),siteIn=plan.sites.map(()=>new Set());
  const lines=[],inLines=[];const warns={outPlan:[],byNote:[],extraMat:{},inOut:[]};
- const dz={},rz={};PROVS.forEach(p=>{dz[p]=Z();rz[p]=Z()});const dzLines=[],rzLines=[];
+ const dz={},rz={},dzBy={};PROVS.forEach(p=>{dz[p]=Z();rz[p]=Z();dzBy[p]={};KTK.forEach(k=>dzBy[p][k]=Z())});const dzLines=[],rzLines=[];
  const findSite=e=>{let m=e.cons.match(SITE_RE),site=m?m[0]:'',how='Mã CT';if(!(site in siteIdx)){const mm=e.note.match(planRe);if(mm){site=mm[1].toUpperCase();how='Diễn giải'}else site=''}return [site,how]};
  for(const e of exps){
   const j=grpAdd[e.code],jr=grpRec[e.code];
-  if(dumezRe.test(e.out)&&e.rcv){const p=provOf(e.rcv);if(p&&j!=null&&hasDC(e.note)){dz[p][j]+=e.qty;dzLines.push({...e,prov:p,mat:j})}continue}
+  const src=ktOf(e.out);
+  if(src&&e.rcv){if(ktOf(e.rcv)||dumezRe.test(e.rcv))continue;const p=provOf(e.rcv)||provOfAny(e.rcv);if(p&&j!=null&&hasDC(e.note)){dz[p][j]+=e.qty;dzBy[p][src][j]+=e.qty;dzLines.push({...e,prov:p,mat:j,src})}continue}
   // hàng thu hồi chi nhánh chuyển về kho tổng
   if(e.rcv&&jr!=null&&companyRe.test(e.rcv)&&!dumezRe.test(e.out)){const p=provOfAny(e.out);if(p&&hasDC(e.note)){const d=mdRe.test(e.rcv)?'Madeline':'Dumez';rz[p][jr]+=e.qty;rzBy[p][d][jr]+=e.qty;rzLines.push({...e,prov:p,mat:jr,dest:d})}continue}
   if(e.rcv)continue;
@@ -404,7 +423,7 @@ function analyze(plan,exps,cfg,imps){
   return {...s,idx:i,items,recItems,all,c,rc,status,recStatus,px:[...siteSlips[i]],pxIn:[...siteIn[i]]}});
  const planProv={};PROVS.forEach(p=>planProv[p]=Z());
  plan.sites.forEach(s=>{if(!planProv[s.prov])planProv[s.prov]=Z();s.q.forEach((q,j)=>planProv[s.prov][j]+=q)});
- return {sites,lines,inLines,warns,dz,dzLines,rz,rzLines,planProv,inBy,rzBy};
+ return {sites,lines,inLines,warns,dz,dzBy,ktKeys:KTK,dzLines,rz,rzLines,planProv,inBy,rzBy};
 }
 function consCode(cfg,s){return S(cfg.cons||'{SITE}').replace('{SITE}',s.code).replace('{NAME}',s.name)}
 function matCode(plan,j,choice){return choice[j]||plan.mats[j].codes[0]||''}
@@ -444,6 +463,12 @@ function aoaSite(rows){const a=[HDR];let n=0;for(const r of rows)if(r.q>0)a.push
 function xlsBook(aoa){const wb=XLSX.utils.book_new();const ws=XLSX.utils.aoa_to_sheet(aoa);
  for(let i=1;i<aoa.length;i++){const ref=XLSX.utils.encode_cell({r:i,c:2});if(ws[ref])ws[ref]={t:'s',v:String(aoa[i][2])}}
  ws['!cols']=[6,16,12,50,10,16,16,12,18,22].map(w=>({wch:w}));XLSX.utils.book_append_sheet(wb,ws,'Sheet1');return wb}
+// Kho tổng (Dumez / Madeline) → chi nhánh so với kế hoạch, theo tỉnh × vật tư lắp đặt
+function ktRows(plan,res){const out=[];
+ for(const p of PROVS){if(!res.planProv[p])continue;plan.mats.forEach((m,j)=>{if(m.rec)return;const pl=res.planProv[p][j],d=res.dz[p][j];if(!pl&&!d)return;
+  const px=[...new Set(res.dzLines.filter(e=>e.prov===p&&e.mat===j).map(e=>e.px))];
+  out.push({prov:p,j,name:m.name,codes:m.codes.join(' / '),plan:pl,by:res.ktKeys.map(k=>res.dzBy[p][k][j]),done:d,st:d===0&&pl>0?'Chưa chuyển':d<pl?'Thiếu':d>pl?'Thừa':'Đủ',px})})}
+ return out}
 function reportAoa(plan,res){
  const R={};
  const p1=[['Tỉnh','Số trạm','Hoàn thành','Đang thiếu','Chưa xuất','Có thừa','% trạm hoàn thành','Thu hồi: đã đủ','Thu hồi: thiếu','Thu hồi: chưa thu']];
@@ -452,9 +477,9 @@ function reportAoa(plan,res){
  const p2=[['Tỉnh','Trạm','Tên trạm','Loại','Trạng thái trạm','Nhóm vật tư','Mã hàng','Kế hoạch','Thực xuất / thực nhập','Chênh lệch','Kết quả','Số phiếu']];
  for(const s of res.sites)for(const it of s.all)p2.push([s.prov,s.code,s.name,it.rec?'Thu hồi':'Lắp đặt',it.rec?s.recStatus:s.status,plan.mats[it.j].name,plan.mats[it.j].codes.join(' / '),it.p,it.a,it.a-it.p,it.st,it.px.join(', ')]);
  R['ChiTietTram']=p2;
- const p3=[['Tỉnh','Nhóm vật tư','Kế hoạch','Đã chuyển từ kho tổng','Chênh lệch','Kết quả']];
- for(const p of PROVS){if(!res.planProv[p])continue;plan.mats.forEach((m,j)=>{if(m.rec)return;const pl=res.planProv[p][j],d=res.dz[p][j];if(!pl&&!d)return;p3.push([p,m.name,pl,d,d-pl,d===0&&pl>0?'Chưa chuyển':d<pl?'Thiếu':d>pl?'Thừa':'Đủ'])})}
- R['Dumez_CN']=p3;
+ const p3=[['Tỉnh','Nhóm vật tư','Mã hàng','Kế hoạch'].concat(res.ktKeys,['Tổng đã chuyển','Chênh lệch','Kết quả','Số phiếu'])];
+ ktRows(plan,res).forEach(r=>p3.push([r.prov,r.name,r.codes,r.plan].concat(r.by,[r.done,r.done-r.plan,r.st,r.px.join(', ')])));
+ R['KhoTong_CN']=p3;
  const p4=[['Số phiếu','Số YC','Ngày','Kho xuất','Trạm','Khớp theo','Mã hàng','Tên hàng','SL thực xuất','Diễn giải']];
  for(const e of res.lines)p4.push([e.px,e.yc,e.date,e.out,e.site,e.how,e.code,e.name,e.qty,e.note]);
  for(const e of res.dzLines)p4.push([e.px,e.yc,e.date,e.out,'→ kho '+e.prov,'Kho nhận',e.code,e.name,e.qty,e.note]);
@@ -532,7 +557,8 @@ chPass:['Đổi mật khẩu','Change password','Chanje modpas'],oldPass:['Mật
 roleHint:['admin: nạp dữ liệu, cấu hình, quản lý tài khoản. user: xem, tải file YC và báo cáo.','admin: load data, settings, accounts. user: view and download requests and reports.','admin: tout; user: gade ak telechaje'],
 online:['Đã kết nối Google Sheet','Connected to Google Sheet','Konekte'],offline:['Chế độ offline (máy này)','Offline mode (this device)','Mòd offline'],
 w1:['Xuất ra trạm vượt kế hoạch','Site exports above plan','Twòp nan sit'],w2:['Kho tổng chuyển về CN vượt kế hoạch','Central → branch above plan','Twòp Dumez → branch'],w3:['Phiếu theo QĐ nhưng trạm không thuộc kế hoạch','Decision slips for sites outside this plan','Sit pa nan plan'],w4:['Phiếu thiếu mã công trình (nhận trạm qua diễn giải)','Slips missing construction code','Fich san kòd chantye'],w5:['Vật tư ngoài danh mục kế hoạch xuất cho trạm','Non-plan materials sent to plan sites','Materyèl pa nan plan'],w6:['Tồn kho tổng không đủ cho YC Dumez','Central stock below request','Stòk pa ase'],
-fStock:['③ Tồn kho NEW / ROT','③ NEW / ROT stock','③ Stòk NEW / ROT'],fStockHint:['Báo cáo "DETAIL STATISTIC MATERIAL IN WAREHOUSE". Tool tự nhận kho theo tiêu đề (NATCOM_NEW / NATCOM_ROTATIONAL1). Mỗi lần import, tồn kho được lưu ngay lên Google Sheet và thay thế bản cũ.','"DETAIL STATISTIC MATERIAL IN WAREHOUSE" report. Warehouse detected from the title. Each import is saved to Google Sheet immediately, replacing the previous one.','Rapò stòk; chak enpò ranplase ansyen an sou Google Sheet.'],fExpHint2:['2 file riêng: kho NEW và kho ROT. Nạp lại ô nào thì chỉ thay dữ liệu ô đó.','Two files: NEW and ROT warehouses. Re-loading one box replaces only that box.','2 fichye: NEW ak ROT.'],exNew:['Tổng xuất kho NEW','Goods issued – NEW','Soti NEW'],exRot:['Tổng xuất kho ROT','Goods issued – ROT','Soti ROT'],clr:['Xoá','Clear','Efase'],
+fStock:['③ Tồn kho NEW / ROT','③ NEW / ROT stock','③ Stòk NEW / ROT'],fStockHint:['Báo cáo "DETAIL STATISTIC MATERIAL IN WAREHOUSE". Tool tự nhận kho theo tiêu đề (NATCOM_NEW / NATCOM_ROTATIONAL1). Mỗi lần import, tồn kho được lưu ngay lên Google Sheet và thay thế bản cũ.','"DETAIL STATISTIC MATERIAL IN WAREHOUSE" report. Warehouse detected from the title. Each import is saved to Google Sheet immediately, replacing the previous one.','Rapò stòk; chak enpò ranplase ansyen an sou Google Sheet.'],nKt:['Kho tổng → CN','Central → branch','Santral → branch'],sub_kt:['Hàng xuất từ Dumez / Madeline xuống chi nhánh so với kế hoạch','Central (Dumez / Madeline) to branch transfers vs plan','Transfè santral → branch vs plan'],ktSrcL:['Nguồn','Source','Sous'],searchKt:['Tìm vật tư / số phiếu…','Search material / slip…','Chèche…'],dlKt:['Tải báo cáo kho tổng → CN (.xlsx)','Download central → branch report (.xlsx)','Telechaje rapò'],ktHint:['So sánh phiếu xuất từ Dumez, Dumez Reuse, Madeline NEW, Madeline ROT xuống kho chi nhánh (kho CN mới và kho thu hồi CN) với tổng kế hoạch lắp đặt của từng tỉnh. Lọc theo từ khoá QĐ ở trang Dữ liệu. Bấm một dòng để xem từng phiếu.','Compares slips from Dumez, Dumez Reuse, Madeline NEW and Madeline ROT to branch warehouses (new and reuse) against each branch plan total. Filtered by the decision keyword. Click a row to see the slips.','Konpare fich yo ak plan an.'],ktProv:['Tiến độ chuyển hàng theo chi nhánh','Transfer progress by branch','Pwogrè pa branch'],ktDone:['Tổng đã chuyển','Total sent','Total voye'],ktDiff:['Chênh lệch','Difference','Diferans'],stCC:['Chưa chuyển','Not sent','Poko voye'],
+fExpHint2:['2 file riêng: kho NEW và kho ROT. Nạp lại ô nào thì chỉ thay dữ liệu ô đó.','Two files: NEW and ROT warehouses. Re-loading one box replaces only that box.','2 fichye: NEW ak ROT.'],exNew:['Tổng xuất kho NEW','Goods issued – NEW','Soti NEW'],exRot:['Tổng xuất kho ROT','Goods issued – ROT','Soti ROT'],clr:['Xoá','Clear','Efase'],
 fImp:['②b File tổng nhập (Import_Summary)','②b Goods received (Import_Summary)','②b Machandiz ki antre'],fImpHint:['Đối chiếu phần THU HỒI (cột Recall / REMOVE trong kế hoạch) với phiếu nhập kho từ trạm. Chọn được nhiều file.','Checks the RECALL part of the plan against goods-received slips from sites. Several files allowed.','Konpare rekiperasyon ak fich antre.'],clrImp:['Xoá các file tổng nhập đã nạp','Clear loaded import files','Efase fichye yo'],tAdd:['Lắp đặt','Install','Enstalasyon'],tRec:['Thu hồi','Recall','Rekiperasyon'],recTitle:['Thu hồi theo chi nhánh','Recall by branch','Rekiperasyon pa branch'],hRecPlan:['KH thu hồi','Recall plan','Plan'],hRecIn:['Đã nhập kho CN','Received at branch','Resevwa'],hRecLeft:['Còn phải thu','Remaining','Rès'],hRecDz:['Đã chuyển kho tổng','Sent to central','Voye santral'],hRec:['Thu hồi','Recall','Rekiperasyon'],rcAll:['Thu hồi: tất cả','Recall: all','Rekiperasyon: tout'],kRec:['Trạm đã thu hồi đủ','Sites fully recalled','Sit fini'],w7:['Thu hồi vượt kế hoạch','Recall above plan','Twòp rekiperasyon'],w8:['Phiếu nhập thu hồi theo QĐ nhưng trạm không thuộc kế hoạch','Recall slips for sites outside the plan','Fich pa nan plan'],
 hEnough:['Đủ / thiếu hàng','Stock vs plan','Ase / manke'],enough:['Đủ hàng','Enough','Ase'],lack:['Thiếu','Short','Manke'],hStockRot:['Tồn ROT','ROT stock','Stòk ROT'],hSrc:['Kho xuất YC','Request source','Sous'],cRot:['Mã kho ROT','ROT warehouse code','Kòd ROT'],cRotName:['Tên kho ROT trong tổng xuất (regex)','ROT name in export (regex)','Non ROT'],srcAuto:['Tự động: NEW trước, thiếu lấy ROT','Auto: NEW first, then ROT','Oto: NEW anvan, apre ROT'],srcNew:['Chỉ NEW','NEW only','NEW sèlman'],srcRot:['Chỉ ROT','ROT only','ROT sèlman'],incShort:['Đưa cả phần thiếu tồn vào file','Include quantities above stock','Mete kantite ki manke'],
 saved:['Đã lưu lên Google Sheet','Saved to Google Sheet','Sove'],dataAt:['Dữ liệu cập nhật','Data updated','Done mete ajou'],
@@ -585,7 +611,7 @@ function go(p){page=p;$$('#nav button').forEach(b=>b.classList.toggle('on',b.dat
 $('#nav').onclick=e=>{const b=e.target.closest('button');if(b)go(b.dataset.p)};
 
 /* ---------- config ---------- */
-function renderCfg(){if(!cfg)return;['#cDumez','#cDumezName','#cCons','#cDC','#cRot','#cRotName'].forEach(s=>$(s).disabled=!isAdmin());$('#cDumez').value=cfg.dumez;$('#dShort').checked=!!cfg.incShort;$('#cRot').value=cfg.rot||'';$('#cRotName').value=cfg.rotName||'';$('#cDumezName').value=cfg.dumezName;$('#cCons').value=cfg.cons;$('#cDC').value=cfg.dc;
+function renderCfg(){if(!cfg)return;['#cDumez','#cDumezName','#cCons','#cDC','#cRot','#cRotName'].forEach(s=>$(s).disabled=!isAdmin());cfg.ktSrc={...DEF_CFG.ktSrc,...(cfg.ktSrc||{})};$$('[data-kt]').forEach(i=>{i.value=cfg.ktSrc[i.dataset.kt]||'';i.disabled=!isAdmin()});$('#cDumez').value=cfg.dumez;$('#dShort').checked=!!cfg.incShort;$('#cRot').value=cfg.rot||'';$('#cRotName').value=cfg.rotName||'';$('#cDumezName').value=cfg.dumezName;$('#cCons').value=cfg.cons;$('#cDC').value=cfg.dc;
  $('#cfgBody').innerHTML=PROVS.map(p=>`<tr><td><b>${p}</b></td>${['wh','grp','empD','empS','re'].map(k=>`<td><input type="text" data-p="${p}" data-k="${k}" value="${esc(cfg.prov[p][k])}" ${isAdmin()?'':'disabled'}></td>`).join('')}</tr>`).join('')}
 let cfgDirty=false;
 function cfgChanged(){cfgDirty=true;if(!ONLINE)store.set('cfg',cfg);recalc();$('#saveMsg').textContent='• đang chờ tự lưu…';scheduleSave()}
@@ -604,11 +630,12 @@ document.addEventListener('change',e=>{const x=e.target;
  if(x.dataset.p&&x.dataset.k){cfg.prov[x.dataset.p][x.dataset.k]=x.value.trim();cfgChanged()}
  else if(['cDumez','cDumezName','cCons','cDC','cRot','cRotName'].includes(x.id)){cfg[{cDumez:'dumez',cDumezName:'dumezName',cCons:'cons',cDC:'dc',cRot:'rot',cRotName:'rotName'}[x.id]]=x.value.trim();cfgChanged()}
  else if(x.dataset.mat!=null){choice[x.dataset.mat]=x.value;cfgChanged()}
+ else if(x.dataset.kt){cfg.ktSrc={...DEF_CFG.ktSrc,...(cfg.ktSrc||{})};cfg.ktSrc[x.dataset.kt]=x.value.trim();cfgChanged()}
  else if(x.dataset.rec!=null){plan.mats[+x.dataset.rec].rec=x.value==='1';cfgChanged()}
  else if(x.dataset.src!=null){cfg.src=cfg.src||{};cfg.src[x.dataset.src]=x.value;cfgChanged()}
  else if(x.dataset.dk){dOver[x.dataset.dk]=Math.max(0,num(x.value));renderDumez()}
  else if(x.id==='dShort'){cfg.incShort=x.checked;renderDumez()}else if(x.id==='dMode'){dOver={};renderDumez()}else if(x.id==='dProv')renderDumez();
- else if(['sMode','sProv'].includes(x.id))renderSite();else if(x.id==='cProv')renderCtl()});
+ else if(['sMode','sProv'].includes(x.id))renderSite();else if(['kProv','kSrc'].includes(x.id))renderKt();else if(x.id==='cProv')renderCtl()});
 $('#cfgReset').onclick=()=>{initCfg(null);renderCfg();cfgChanged()};
 
 /* ---------- files ---------- */
@@ -661,7 +688,7 @@ $('#saveSheet').onclick=()=>{clearTimeout(saveT);doSave(false)};
 /* ---------- analysis & render ---------- */
 function provOpts(sel){const v=sel.value;sel.innerHTML=`<option value="">${t('all')}</option>`+PROVS.map(p=>`<option ${p===v?'selected':''}>${p}</option>`).join('')}
 function recalc(){res=plan&&cfg?analyze(plan,exps,cfg,imps):null;renderAll()}
-function renderAll(){if(!cfg)return;['#dProv','#sProv','#cProv'].forEach(s=>provOpts($(s)));renderMats();renderDash();renderDumez();renderSite();renderCtl();renderWarn();renderHist()}
+function renderAll(){if(!cfg)return;['#dProv','#sProv','#cProv','#kProv'].forEach(s=>provOpts($(s)));renderMats();renderDash();renderDumez();renderKt();renderSite();renderCtl();renderWarn();renderHist()}
 const COL={'Hoàn thành':'var(--ok)','Đang thiếu':'var(--warn)','Chưa xuất':'var(--bad)','Có thừa':'var(--info)'};
 const STK={'Hoàn thành':'stHT','Đang thiếu':'stDT','Chưa xuất':'stCX','Có thừa':'stCT','Đủ':'stDu','Thiếu':'stThieu','Thừa':'stThua'};
 const CLS={'Hoàn thành':'s-ok','Đang thiếu':'s-thieu','Chưa xuất':'s-chua','Có thừa':'s-thua','Đủ':'s-ok','Thiếu':'s-thieu','Thừa':'s-thua'};
@@ -747,6 +774,29 @@ function renderWarn(){if(!res){$('#warnBox').innerHTML='';$('#warnCnt').hidden=t
   box('w5',['Tỉnh','Trạm','Mã hàng','Tên hàng','SL','Phiếu'],ex.map(x=>[x.prov,x.site,x.code,x.name,x.qty,[...x.px].join(', ')]),0)}
 
 function renderHist(){$('#hBody').innerHTML=hist.map(r=>`<tr>${r.map((c,i)=>`<td${i===4||i===5?' class="n"':''}>${esc(i===5?fmt(num(c)):c)}</td>`).join('')}</tr>`).join('')||`<tr><td colspan="7" class="empty">—</td></tr>`}
+
+/* ---------- Kho tổng → CN ---------- */
+let ktSt='',ktOpen=new Set();
+const KCLS={'Đủ':'s-ok','Thiếu':'s-thieu','Chưa chuyển':'s-chua','Thừa':'s-thua'},KST={'Đủ':'stDu','Thiếu':'stThieu','Chưa chuyển':'stCC','Thừa':'stThua'};
+function renderKt(){if(!res){$('#ktBody').innerHTML='';$('#ktChips').innerHTML='';$('#ktBars').innerHTML='';$('#ktCnt').hidden=true;return}
+ const K=res.ktKeys,sv=$('#kSrc').value;$('#kSrc').innerHTML=`<option value="">${esc(t('all'))}</option>`+K.map(k=>`<option ${k===sv?'selected':''}>${esc(k)}</option>`).join('');
+ const all=ktRows(plan,res),cnt=k=>all.filter(r=>r.st===k).length;
+ const bad=cnt('Thiếu')+cnt('Chưa chuyển')+cnt('Thừa');$('#ktCnt').hidden=!bad;$('#ktCnt').textContent=bad;
+ $('#ktChips').innerHTML=[['','all',all.length],...['Đủ','Thiếu','Chưa chuyển','Thừa'].map(k=>[k,KST[k],cnt(k)])].map(([k,l,n])=>`<button class="chip ${k===ktSt?'on':''}" data-kt-st="${k}">${esc(t(l))} · ${n}</button>`).join('');
+ $('#ktBars').innerHTML=PROVS.map(p=>{const L=all.filter(r=>r.prov===p);if(!L.length)return'';let pl=0,d=0;L.forEach(r=>{pl+=r.plan;d+=Math.min(r.done,r.plan)});const ok=L.filter(r=>r.st==='Đủ').length;const w=pl?d/pl*100:0;
+  return `<div class="pb"><b>${p}</b><div><div class="bar"><i style="width:${w}%;background:var(--or)"></i></div><span class="mut">${ok}/${L.length} vật tư đủ · ${L.filter(r=>r.st==='Chưa chuyển').length} chưa chuyển · ${L.filter(r=>r.st==='Thừa').length} thừa</span></div><span class="n" style="text-align:right;font-weight:700">${Math.round(w)}%</span></div>`}).join('');
+ $('#ktHead').innerHTML=[t('hProv'),t('hGroup'),t('hCode'),'KH',...K,t('ktDone'),t('ktDiff'),t('hSt')].map((h,i)=>`<th${i>=3&&i<K.length+6?' class="n"':''}>${esc(h)}</th>`).join('');
+ const pv=$('#kProv').value,q=$('#kQ').value.trim().toUpperCase(),si=K.indexOf(sv);
+ const L=all.filter(r=>(!pv||r.prov===pv)&&(!ktSt||r.st===ktSt)&&(si<0||r.by[si]>0)&&(!q||r.name.toUpperCase().includes(q)||r.codes.includes(q)||r.px.some(x=>x.toUpperCase().includes(q))));
+ $('#ktBody').innerHTML=L.map(r=>{const key=r.prov+'|'+r.j;let h=`<tr class="site" data-kk="${key}"><td><b>${r.prov}</b></td><td>${esc(r.name)}</td><td class="mut">${esc(r.codes)}</td><td class="n">${fmt(r.plan)}</td>${r.by.map(v=>`<td class="n">${v?fmt(v):'<span class="mut">·</span>'}</td>`).join('')}<td class="n"><b>${fmt(r.done)}</b></td><td class="n" style="color:${r.done-r.plan<0?'var(--bad)':r.done-r.plan>0?'var(--info)':'var(--ok)'}">${r.done-r.plan>0?'+':''}${fmt(r.done-r.plan)}</td><td><span class="tag ${KCLS[r.st]}">${esc(t(KST[r.st]))}</span></td></tr>`;
+  if(ktOpen.has(key)){const ls=res.dzLines.filter(e=>e.prov===r.prov&&e.mat===r.j);h+=ls.length?ls.map(e=>`<tr class="det"><td></td><td colspan="2">${esc(e.px)} <span class="mut">${esc(e.date)}</span></td><td class="n">${fmt(e.qty)}</td><td colspan="${K.length}"><span class="tag s-thua">${esc(e.src)}</span> → ${esc(e.rcv)}</td><td colspan="3" class="mut">${esc(e.note.slice(0,140))}</td></tr>`).join(''):`<tr class="det"><td></td><td colspan="${K.length+6}" class="mut">Chưa có phiếu</td></tr>`}
+  return h}).join('')||`<tr><td colspan="${K.length+7}" class="empty">—</td></tr>`}
+$('#ktChips').onclick=e=>{const b=e.target.closest('[data-kt-st]');if(!b)return;ktSt=b.dataset.ktSt;renderKt()};
+$('#ktBody').onclick=e=>{const r=e.target.closest('tr[data-kk]');if(!r)return;const k=r.dataset.kk;ktOpen.has(k)?ktOpen.delete(k):ktOpen.add(k);renderKt()};
+$('#kQ').oninput=renderKt;
+$('#kDown').onclick=()=>{if(!res)return;const R=reportAoa(plan,res),wb=XLSX.utils.book_new();const ws=XLSX.utils.aoa_to_sheet(R.KhoTong_CN);XLSX.utils.book_append_sheet(wb,ws,'KhoTong_CN');
+ const d=[['Số phiếu','Ngày','Nguồn','Kho xuất','Kho nhận','Tỉnh','Mã hàng','Tên hàng','SL','Diễn giải']];res.dzLines.forEach(e=>d.push([e.px,e.date,e.src,e.out,e.rcv,e.prov,e.code,e.name,e.qty,e.note]));XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet(d),'PhieuXuat_KhoTong');
+ XLSX.writeFile(wb,`KhoTong_CN_${stamp()}.xlsx`)};
 
 /* ---------- users ---------- */
 async function loadUsers(){if(!ONLINE||!isAdmin()){$('#uBody').innerHTML='';return}try{const j=await api('users');$('#uBody').innerHTML=j.users.map(u=>`<tr><td><b>${esc(u.username)}</b></td><td>${esc(u.name)}</td><td>${esc(u.role)}</td><td>${u.username===session.user.username?'':`<button class="btn ghost sm" data-del="${esc(u.username)}">${esc(t('del'))}</button>`}</td></tr>`).join('')}catch(e){toast(e.message,true)}}
