@@ -1,0 +1,616 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>NATCOM – Yêu cầu xuất & Kiểm soát phiếu</title>
+<meta name="claude:search" content="Công cụ Phòng QLTS tạo file import yêu cầu xuất hàng từ kế hoạch triển khai trạm (kho tổng Dumez về chi nhánh, chi nhánh ra trạm) và đối chiếu phiếu xuất trong tổng xuất với kế hoạch, cảnh báo thiếu, thừa, chưa xuất. Có đăng nhập, ba ngôn ngữ, lưu dữ liệu chung trên Google Sheet. Sidebar tối, banner cam, biểu đồ tiến độ.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<style>
+/* VOICE: cổng nghiệp vụ tập đoàn — gọn, chắc, rõ cảnh báo
+   IDEA: sổ đối chiếu kế hoạch ↔ phiếu xuất
+   PICTURE: vòng tròn trạng thái trạm + thanh tiến độ từng chi nhánh
+   COLOUR/TYPE: cam Natcom #f26f21, sidebar than #1c1714, nền ngà; Be Vietnam Pro
+   LAYOUT: sidebar trái 240px, banner cam, nội dung lưới thẻ */
+:root{color-scheme:light dark;--bg:light-dark(#f5f3f0,#14110e);--card:light-dark(#fff,#1f1a16);--ink:light-dark(#1d1a17,#f1ece6);--mut:light-dark(#6d655d,#a89e93);--line:light-dark(#e7e1da,#352d26);--or:#f26f21;--or-d:#d95a10;--or2:light-dark(#fff1e7,#3a2415);--side:#1c1714;--ok:light-dark(#1d8a4e,#4cc884);--warn:light-dark(#b9770e,#f0b43c);--bad:light-dark(#c62828,#ff6b6b);--info:light-dark(#2459b8,#7aa7ff)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 "Be Vietnam Pro",system-ui,Segoe UI,Arial,sans-serif;overflow-x:clip}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+button,select,input{font:inherit;color:inherit}
+.btn{background:var(--or);color:#fff;border:0;border-radius:9px;padding:9px 16px;min-height:42px;cursor:pointer;font-weight:600;display:inline-flex;gap:8px;align-items:center;transition:background .15s,transform .1s}
+.btn:hover{background:var(--or-d)}.btn:active{transform:translateY(1px)}
+.btn.ghost{background:transparent;color:var(--or);border:1.5px solid var(--or)}.btn.ghost:hover{background:var(--or2)}
+.btn.sm{min-height:34px;padding:5px 12px;font-size:13px}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+:focus-visible{outline:3px solid #f26f2177;outline-offset:2px}
+input[type=text],input[type=password],input[type=number],select{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:7px 10px;min-height:40px;font-size:15px}
+table{border-collapse:collapse;width:100%;font-size:13.5px}
+th,td{border-bottom:1px solid var(--line);padding:7px 9px;text-align:left;vertical-align:top}
+th{background:var(--or2);font-weight:600;white-space:nowrap;font-size:13px}
+td.n,th.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.scroll{overflow-x:auto}.tbl{max-height:68vh;overflow:auto}.tbl th{position:sticky;top:0;z-index:1}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px;margin-bottom:16px;box-shadow:0 1px 2px #0000000a}
+.card h3{margin:0 0 12px;font-size:16px}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.mut{color:var(--mut);font-size:13px}
+.tag{display:inline-block;padding:2px 10px;border-radius:20px;font-size:12px;font-weight:600;white-space:nowrap}
+.s-ok{background:color-mix(in srgb,var(--ok) 15%,transparent);color:var(--ok)}
+.s-thieu{background:color-mix(in srgb,var(--warn) 18%,transparent);color:var(--warn)}
+.s-chua{background:color-mix(in srgb,var(--bad) 13%,transparent);color:var(--bad)}
+.s-thua{background:color-mix(in srgb,var(--info) 15%,transparent);color:var(--info)}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+
+<style>
+#login{position:fixed;inset:0;display:grid;place-items:center;background:radial-gradient(circle at 20% 10%,#ff9a52 0,#f26f21 35%,#b8470a 100%);z-index:50;padding:16px}
+.lbox{background:var(--card);border-radius:18px;padding:32px 28px;width:min(400px,100%);box-shadow:0 30px 60px #0005}
+.lbox .logo{display:flex;gap:12px;align-items:center;margin-bottom:18px}
+.logo i{width:44px;height:44px;border-radius:12px;background:var(--or);display:grid;place-items:center;color:#fff;font-style:normal;font-weight:800;font-size:20px}
+.lbox h2{margin:0;font-size:20px;line-height:1.2}
+.lbox label{display:block;font-size:13px;color:var(--mut);margin:12px 0 4px}
+.lbox input{width:100%}
+.lerr{color:var(--bad);font-size:13px;min-height:20px;margin-top:8px}
+.langs{display:flex;gap:4px}.langs button{background:none;border:1px solid var(--line);border-radius:6px;padding:3px 8px;cursor:pointer;font-size:12px;font-weight:600}
+.langs button.on{background:var(--or);color:#fff;border-color:var(--or)}
+</style>
+<div id="login">
+ <form class="lbox" id="lform">
+  <div class="logo"><i>N</i><div><h2 data-i="appName">Yêu cầu xuất &amp; Kiểm soát phiếu</h2><span class="mut">NATCOM S.A · Phòng QLTS</span></div></div>
+  <div class="langs" style="justify-content:flex-end"></div>
+  <label data-i="user">Tài khoản</label><input type="text" id="lu" autocomplete="username" required>
+  <label data-i="pass">Mật khẩu</label><input type="password" id="lp" autocomplete="current-password" required>
+  <div class="lerr" id="lerr"></div>
+  <button class="btn" style="width:100%;justify-content:center;margin-top:6px" id="lbtn" data-i="login">Đăng nhập</button>
+ </form>
+</div>
+
+<style>
+.app{display:grid;grid-template-columns:240px minmax(0,1fr);min-height:100vh}
+aside{background:var(--side);color:#d9cfc6;position:sticky;top:0;height:100vh;display:flex;flex-direction:column;padding:18px 12px}
+aside .brand{display:flex;gap:10px;align-items:center;padding:0 8px 18px;border-bottom:1px solid #ffffff14;margin-bottom:10px}
+aside .brand b{color:#fff;font-size:15px;line-height:1.2}
+aside nav{display:flex;flex-direction:column;gap:2px;flex:1}
+aside nav button{display:flex;gap:11px;align-items:center;background:none;border:0;color:inherit;padding:10px 12px;border-radius:10px;cursor:pointer;text-align:left;font-weight:500;min-height:44px;position:relative}
+aside nav button svg{width:19px;height:19px;flex:none;opacity:.85}
+aside nav button:hover{background:#ffffff0d;color:#fff}
+aside nav button.on{background:var(--or);color:#fff;box-shadow:0 6px 18px #f26f2155}
+aside nav .cnt{margin-left:auto;background:var(--bad);color:#fff;border-radius:10px;padding:0 7px;font-size:11px}
+aside .foot{font-size:12px;color:#9a8f86;padding:10px 8px 0;border-top:1px solid #ffffff14}
+.banner{background:linear-gradient(110deg,var(--or) 0,#ff8a3d 60%,#ffa463 100%);color:#fff;padding:18px clamp(16px,3vw,32px);display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center}
+.banner h1{margin:0;font-size:clamp(20px,2.6vw,27px);line-height:1.15;flex:1 1 300px}
+.banner .sub{display:block;font-size:13px;font-weight:400;opacity:.92;margin-top:3px}
+.banner .langs button{border-color:#ffffff88;color:#fff}.banner .langs button.on{background:#fff;color:var(--or)}
+.uchip{display:flex;gap:8px;align-items:center;background:#ffffff26;border-radius:30px;padding:4px 6px 4px 14px;font-size:13px}
+.uchip button{background:#fff;color:var(--or);border:0;border-radius:20px;padding:5px 12px;font-weight:600;cursor:pointer;min-height:32px}
+main{padding:clamp(14px,2.5vw,28px)}
+.status{display:flex;gap:8px;align-items:center;font-size:12.5px;background:#ffffff22;border-radius:20px;padding:4px 12px}
+.status i{width:8px;height:8px;border-radius:50%;background:#7CFC9A;display:inline-block}
+.status.off i{background:#ffd34d}
+@media(min-width:901px){.app{background:linear-gradient(to right,var(--side) 240px,transparent 240px)}}
+@media(max-width:900px){.app{grid-template-columns:1fr}aside nav button{flex:none}aside{position:sticky;top:0;height:auto;z-index:10;padding:8px}aside .brand,aside .foot{display:none}aside nav{flex-direction:row;overflow-x:auto}aside nav button{white-space:nowrap;padding:8px 12px}}
+</style>
+<div class="app" id="app" hidden>
+<aside>
+ <div class="brand"><div class="logo"><i>N</i></div><b data-i="appName">Yêu cầu xuất &amp; Kiểm soát phiếu</b></div>
+ <nav id="nav">
+  <button data-p="dash" class="on"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/></svg><span data-i="nDash">Tổng quan</span></button>
+  <button data-p="data" data-admin><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3v12m0 0-4-4m4 4 4-4"/><path d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></svg><span data-i="nData">Dữ liệu &amp; cấu hình</span></button>
+  <button data-p="dumez"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 21V9l9-6 9 6v12"/><path d="M9 21v-6h6v6"/></svg><span data-i="nDumez">YC xuất Dumez → CN</span></button>
+  <button data-p="site"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2v20M8 22h8M7 6l5 4 5-4M5 11l7 5 7-5"/></svg><span data-i="nSite">YC xuất CN → Trạm</span></button>
+  <button data-p="ctl"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 11l3 3 8-8"/><path d="M20 12v7a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h9"/></svg><span data-i="nCtl">Kiểm soát phiếu</span></button>
+  <button data-p="warn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3 2 21h20L12 3z"/><path d="M12 10v5M12 18h.01"/></svg><span data-i="nWarn">Cảnh báo</span><span class="cnt" id="warnCnt" hidden></span></button>
+  <button data-p="hist"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg><span data-i="nHist">Lịch sử YC</span></button>
+  <button data-p="users"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="9" cy="8" r="4"/><path d="M2 21c0-4 3-6 7-6s7 2 7 6"/><path d="M17 11a3 3 0 1 0 0-6M22 21c0-3-2-5-4-5.5"/></svg><span data-i="nUsers">Tài khoản</span></button>
+ </nav>
+ <div class="foot">NATCOM S.A · Phòng QLTS<br><span id="dataInfo"></span></div>
+</aside>
+<div>
+ <div class="banner">
+  <h1><span id="pTitle">Tổng quan</span><span class="sub" id="pSub"></span></h1>
+  <span class="status" id="conn"><i></i><span></span></span>
+  <div class="langs"></div>
+  <div class="uchip"><span id="uName"></span><button id="logout" data-i="logout">Đăng xuất</button></div>
+ </div>
+ <main>
+
+<style>
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;margin-bottom:16px}
+.kpi{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 16px;cursor:pointer;position:relative;overflow:hidden}
+.kpi::after{content:"";position:absolute;left:0;top:0;bottom:0;width:4px;background:var(--c,var(--or))}
+.kpi span{color:var(--mut);font-size:13px}
+.kpi b{display:block;font-size:clamp(26px,3vw,34px);line-height:1.1;color:var(--c,var(--ink))}
+.kpi small{color:var(--mut)}
+.g2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.6fr);gap:16px}
+@media(max-width:1000px){.g2{grid-template-columns:1fr}}
+.donut{display:flex;gap:20px;align-items:center;flex-wrap:wrap}
+.donut svg{width:190px;height:190px;flex:none}
+.leg div{display:flex;gap:8px;align-items:center;font-size:14px;margin:4px 0}.leg i{width:12px;height:12px;border-radius:3px;display:inline-block}
+.bar{display:flex;height:14px;border-radius:7px;overflow:hidden;background:var(--line);min-width:110px}
+.bar i{display:block;height:100%}
+.pb{display:grid;grid-template-columns:70px minmax(0,1fr) 64px;gap:10px;align-items:center;margin:9px 0;font-size:13.5px}
+.mrow{display:grid;grid-template-columns:minmax(120px,1.3fr) minmax(0,2fr) 120px;gap:10px;align-items:center;margin:8px 0;font-size:13px}
+.mbar{position:relative;height:16px;background:var(--line);border-radius:8px;overflow:hidden}
+.mbar i{position:absolute;left:0;top:0;bottom:0;border-radius:8px}
+.empty{padding:40px 20px;text-align:center;color:var(--mut)}
+</style>
+<section id="p-dash">
+ <div id="noData" class="card empty" hidden><b data-i="noData">Chưa có dữ liệu.</b><br><span data-i="noDataHint">Admin vào "Dữ liệu & cấu hình" để nạp file kế hoạch và tổng xuất, rồi bấm Lưu lên Google Sheet.</span></div>
+ <div id="dashBody">
+ <div class="kpis" id="kpis"></div>
+ <div class="g2">
+  <div class="card"><h3 data-i="siteStatus">Trạng thái trạm</h3><div class="donut"><svg id="donut" viewBox="0 0 200 200"></svg><div class="leg" id="leg"></div></div></div>
+  <div class="card"><h3 data-i="provProg">Tiến độ xuất ra trạm theo chi nhánh</h3><div id="provBars"></div></div>
+ </div>
+ <div class="card"><h3 data-i="matProg">Tiến độ theo vật tư (toàn kế hoạch)</h3><div class="row mut" style="gap:16px;margin-bottom:6px"><span><i class="tag" style="background:var(--or)">&nbsp;</i> <span data-i="lgSite">Đã xuất ra trạm</span></span><span><i class="tag" style="background:color-mix(in srgb,var(--or) 30%,transparent)">&nbsp;</i> <span data-i="lgDz">Kho tổng đã chuyển CN</span></span></div><div id="matBars"></div></div>
+ </div>
+</section>
+
+<style>
+.drop{border:2px dashed var(--line);border-radius:12px;padding:16px;display:grid;gap:8px;background:var(--bg)}
+.drop.ok{border-color:var(--ok);border-style:solid}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,360px),1fr));gap:16px}
+.cfg td input{width:100%;min-width:90px}
+.savebar{position:sticky;bottom:12px;display:flex;flex-wrap:wrap;gap:10px;align-items:center;background:var(--card);border:1px solid var(--or);border-radius:14px;padding:12px 16px;box-shadow:0 10px 30px #0002}
+</style>
+<section id="p-data" hidden>
+ <div class="grid2">
+  <div class="card drop" id="dPlan"><b data-i="fPlan">① File kế hoạch (Annex)</b><span class="mut" data-i="fPlanHint">Đọc sheet Sumary (trạm × vật tư) và sheet "kho new" (tồn NATCOM_NEW)</span><input type="file" id="fPlan" accept=".xlsx,.xls"><div id="sPlan" class="mut"></div></div>
+  <div class="card drop" id="dExp"><b data-i="fExp">② File tổng xuất (Export_Summary)</b><span class="mut" data-i="fExpHint">Chọn được nhiều file, nhiều tháng; dòng trùng tự loại</span><input type="file" id="fExp" accept=".xls,.xlsx" multiple><div id="sExp" class="mut"></div><button class="btn ghost sm" id="clrExp" data-i="clrExp" style="justify-self:start">Xoá các file tổng xuất đã nạp</button></div>
+ </div>
+ <div class="card"><h3 data-i="matTitle">Vật tư trong kế hoạch</h3><p class="mut" data-i="matHint" style="margin-top:-6px">Nhóm có nhiều mã thay thế: chọn mã dùng để tạo YC. Khi đối chiếu, mọi mã trong nhóm đều được tính.</p>
+  <div class="scroll"><table id="tMat"><thead><tr><th>#</th><th data-i="hGroup">Nhóm vật tư</th><th data-i="hAlt">Mã thay thế (tồn)</th><th data-i="hUse">Mã tạo YC</th><th class="n" data-i="hPlanTot">Tổng KH</th><th class="n" data-i="hStock">Tồn NATCOM_NEW</th></tr></thead><tbody></tbody></table></div></div>
+ <div class="card"><h3 data-i="cfgTitle">Cấu hình mã kho / đơn vị</h3>
+  <div class="row" style="margin-bottom:12px">
+   <label><span data-i="cDumez">Mã kho tổng</span><br><input type="text" id="cDumez" style="width:150px"></label>
+   <label><span data-i="cDumezName">Tên kho tổng trong tổng xuất (regex)</span><br><input type="text" id="cDumezName" style="width:190px"></label>
+   <label><span data-i="cCons">Mã công trình</span><br><input type="text" id="cCons" style="width:150px" title="{SITE}=BTS_CODE, {NAME}=BTS_NAME"></label>
+   <label><span data-i="cDC">Từ khoá QĐ</span><br><input type="text" id="cDC" style="width:170px" placeholder="390623"></label>
+  </div>
+  <div class="scroll"><table class="cfg"><thead><tr><th data-i="hProv">Tỉnh</th><th data-i="hWh">Mã kho CN</th><th data-i="hGrp">Mã đơn vị nhận</th><th data-i="hEmpD">NV nhận (Dumez→CN)</th><th data-i="hEmpS">NV nhận (ra trạm)</th><th data-i="hRe">Nhận diện kho CN trong tổng xuất</th></tr></thead><tbody id="cfgBody"></tbody></table></div>
+  <div class="row" style="margin-top:10px"><button class="btn ghost sm" id="cfgReset" data-i="cfgReset">Khôi phục mặc định</button></div>
+ </div>
+ <div class="savebar"><button class="btn" id="saveSheet"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 3h11l5 5v13H5z"/><path d="M8 3v6h8V3M8 21v-7h8v7"/></svg><span data-i="saveSheet">Lưu lên Google Sheet</span></button><span class="mut" id="saveMsg"></span></div>
+</section>
+
+<section id="p-dumez" hidden>
+ <div class="card"><div class="row">
+  <label><span data-i="qty">Số lượng</span> <select id="dMode"><option value="remain" data-i="mRemainDz">KH − đã chuyển từ kho tổng</option><option value="plan" data-i="mPlan">= Kế hoạch</option></select></label>
+  <label><span data-i="hProv">Tỉnh</span> <select id="dProv"></select></label>
+  <button class="btn" id="dDown"><span data-i="dlDumez">Tải file YC xuất Dumez (.xls)</span></button><span class="mut" id="dSum"></span></div>
+  <p class="mut" style="margin:10px 0 0" data-i="dumezHint">"Đã chuyển" = phiếu kho tổng → kho chi nhánh trong tổng xuất (lọc theo từ khoá QĐ). Sửa được ô SL YC. Dòng 0 không vào file.</p></div>
+ <div class="card tbl"><table><thead><tr><th data-i="hProv">Tỉnh</th><th data-i="hWhR">Kho nhận</th><th data-i="hCode">Mã hàng</th><th data-i="hName">Tên hàng</th><th class="n" data-i="hPlan">Kế hoạch</th><th class="n" data-i="hDone">Đã chuyển</th><th class="n" data-i="hReq">SL YC</th><th data-i="hStockW">Cảnh báo tồn</th></tr></thead><tbody id="dBody"></tbody></table></div>
+</section>
+
+<section id="p-site" hidden>
+ <div class="card"><div class="row">
+  <label><span data-i="qty">Số lượng</span> <select id="sMode"><option value="remain" data-i="mRemain">Phần còn thiếu (KH − đã xuất)</option><option value="plan" data-i="mPlan">= Kế hoạch</option></select></label>
+  <label><span data-i="hProv">Tỉnh</span> <select id="sProv"></select></label>
+  <input type="text" id="sQ" data-ph="search" placeholder="Tìm trạm…" style="width:150px">
+  <button class="btn" id="sDown"><span data-i="dlSite">Tải file YC xuất ra trạm (.xls)</span></button>
+  <button class="btn ghost" id="sDownEach" data-i="dlEach">Tải riêng từng chi nhánh</button><span class="mut" id="sSum"></span></div></div>
+ <div class="card tbl"><table><thead><tr><th data-i="hProv">Tỉnh</th><th data-i="hWhX">Kho xuất</th><th data-i="hSite">Trạm</th><th data-i="hCons">Mã CT</th><th data-i="hCode">Mã hàng</th><th data-i="hName">Tên hàng</th><th class="n" data-i="hPlan">KH</th><th class="n" data-i="hExp">Đã xuất</th><th class="n" data-i="hReq">SL YC</th></tr></thead><tbody id="sBody"></tbody></table></div>
+</section>
+
+<style>
+tr.site{cursor:pointer}tr.site:hover td{background:var(--or2)}
+tr.det td{background:color-mix(in srgb,var(--or2) 45%,transparent);font-size:13px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}
+.chip{border:1px solid var(--line);background:var(--card);border-radius:20px;padding:6px 14px;cursor:pointer;font-weight:600;font-size:13px;min-height:36px}
+.chip.on{background:var(--or);color:#fff;border-color:var(--or)}
+</style>
+<section id="p-ctl" hidden>
+ <div class="chips" id="stChips"></div>
+ <div class="card"><div class="row"><label><span data-i="hProv">Tỉnh</span> <select id="cProv"></select></label><input type="text" id="cQ" data-ph="searchPx" placeholder="Tìm trạm / số phiếu…" style="width:200px"><button class="btn" id="cDown" data-i="dlCtl">Tải báo cáo kiểm soát (.xlsx)</button></div>
+  <p class="mut" style="margin:10px 0 0" data-i="ctlHint">Bấm vào trạm để xem từng vật tư và số phiếu xuất.</p></div>
+ <div class="card tbl"><table><thead><tr><th data-i="hProv">Tỉnh</th><th data-i="hSite">Trạm</th><th data-i="hSName">Tên</th><th data-i="hSt">Trạng thái</th><th class="n" data-i="stDu">Đủ</th><th class="n" data-i="stThieu">Thiếu</th><th class="n" data-i="stChua">Chưa xuất</th><th class="n" data-i="stThua">Thừa</th><th data-i="hPx">Phiếu xuất</th></tr></thead><tbody id="cBody"></tbody></table></div>
+</section>
+
+<section id="p-warn" hidden><div id="warnBox"></div></section>
+
+<section id="p-hist" hidden>
+ <div class="card tbl"><table><thead><tr><th data-i="hTime">Thời gian</th><th data-i="user">Tài khoản</th><th data-i="hType">Loại</th><th data-i="hProv">Tỉnh</th><th class="n" data-i="hLines">Số dòng</th><th class="n" data-i="hTotal">Tổng SL</th><th data-i="hFile">File</th></tr></thead><tbody id="hBody"></tbody></table></div>
+</section>
+
+<section id="p-users" hidden>
+ <div class="grid2">
+  <div class="card"><h3 data-i="chPass">Đổi mật khẩu</h3>
+   <div class="row"><input type="password" id="pOld" data-ph="oldPass" placeholder="Mật khẩu cũ"><input type="password" id="pNew" data-ph="newPass" placeholder="Mật khẩu mới"><button class="btn" id="pSave" data-i="save">Lưu</button></div><div class="mut" id="pMsg"></div></div>
+  <div class="card" data-admin><h3 data-i="addUser">Thêm tài khoản</h3>
+   <div class="row"><input type="text" id="uU" data-ph="user" placeholder="Tài khoản" style="width:130px"><input type="text" id="uN" data-ph="fullName" placeholder="Họ tên" style="width:150px"><input type="password" id="uP" data-ph="pass" placeholder="Mật khẩu" style="width:130px"><select id="uR"><option value="user">user</option><option value="admin">admin</option></select><button class="btn" id="uAdd" data-i="add">Thêm</button></div><div class="mut" id="uMsg"></div></div>
+ </div>
+ <div class="card" data-admin><h3 data-i="userList">Danh sách tài khoản</h3><div class="scroll"><table><thead><tr><th data-i="user">Tài khoản</th><th data-i="fullName">Họ tên</th><th data-i="role">Quyền</th><th></th></tr></thead><tbody id="uBody"></tbody></table></div>
+  <p class="mut" data-i="roleHint">admin: nạp dữ liệu, cấu hình, quản lý tài khoản. user: xem, tải file YC và báo cáo.</p></div>
+ </section>
+ </main>
+</div>
+</div>
+
+<style>
+#toast{position:fixed;right:18px;bottom:18px;background:#1c1714;color:#fff;padding:12px 18px;border-radius:12px;box-shadow:0 10px 30px #0004;z-index:60;max-width:min(420px,90vw);font-size:14px;transform:translateY(200%);visibility:hidden;transition:transform .25s,visibility .25s}
+#toast.on{transform:none;visibility:visible}#toast.err{background:var(--bad)}
+#busy{position:fixed;inset:0;background:#0005;display:grid;place-items:center;z-index:70}
+#busy div{background:var(--card);padding:18px 26px;border-radius:12px;font-weight:600}
+</style>
+<div id="toast"></div><div id="busy" hidden><div id="busyT">…</div></div>
+
+<script>
+const API_URL='https://script.google.com/macros/s/AKfycbySa9F_BmKmTvSFggZc6aGOQ5c5oK0EAjziiOFu645wbG2XHye_mEpNAMKN5uudVgQ/exec';
+
+const PROVS=['ART','CEN','NOR','NOT','OUE1','OUE2','OUE3','SUD'];
+const DEF_CFG={dumez:'NATCOM_NEW',dumezName:'Stocks DUMEZ',cons:'{SITE}',dc:'',
+ prov:{ART:{wh:'ART_NEW',grp:'SVG_ART',empD:'',empS:'',re:'ARTIBONITE'},
+  CEN:{wh:'CEN_NEW',grp:'SVG_CEN',empD:'',empS:'',re:'CENTRE'},
+  NOR:{wh:'NOR_NEW',grp:'SVG_NOR',empD:'',empS:'',re:'SUCCURSALE NORD \\\\'},
+  NOT:{wh:'NOT_NEW',grp:'SVG_NOT',empD:'',empS:'',re:'NORD OUEST'},
+  OUE1:{wh:'OUE01_NEW',grp:'SVG_OUE01',empD:'',empS:'',re:'OUEST 1'},
+  OUE2:{wh:'OUE02_NEW',grp:'SVG_OUE02',empD:'',empS:'',re:'OUEST 2'},
+  OUE3:{wh:'OUE03_NEW',grp:'SVG_OUE03',empD:'',empS:'',re:'OUEST 3'},
+  SUD:{wh:'SUD_NEW',grp:'SVG_SUD',empD:'',empS:'',re:'SUCCURSALE SUD'}}};
+const HDR=['STT/ No','Mã kho xuất/ Export warehouse code','Mã hàng hóa/ Merchandise code','Tên hàng hóa/ Merchandise name','Số lượng/ Quantity','Mã đơn vị nhận/ Receive group code','Mã kho nhận/ Receive warehouse code','Mã hạng mục/ Work item code','Mã công trình/ Construction code','Mã nhân viên nhận/ Receive employee'];
+const S=v=>v==null?'':String(v).trim();
+const num=v=>{if(typeof v==='number')return v;const x=parseFloat(S(v).replace(/,/g,''));return isNaN(x)?0:x};
+const normCode=v=>{let s=S(v);if(/^\d+(\.0+)?$/.test(s)){s=s.replace(/\.0+$/,'');if(s.length<6)s=s.padStart(6,'0')}return s};
+const splitCodes=v=>S(v).split(/[\s,;\/]+/).map(normCode).filter(Boolean);
+const SITE_RE=/4[A-Z0-9]{2}\d{3}/;
+const normProv=p=>{p=S(p).toUpperCase().replace(/\s/g,'');return p.replace(/^OUE0?(\d)$/,'OUE$1')};
+
+function parsePlan(wb){
+ let ws=null,rows=null,h=-1;
+ const names=[...wb.SheetNames].sort((a,b)=>(/sum/i.test(b)?1:0)-(/sum/i.test(a)?1:0));
+ for(const n of names){const r=XLSX.utils.sheet_to_json(wb.Sheets[n],{header:1,defval:'',raw:true});
+  for(let i=0;i<Math.min(r.length,15);i++){if(r[i].some(c=>S(c)==='BTS_CODE')&&r[i].some(c=>/^materials$/i.test(S(c)))){ws=n;rows=r;h=i;break}}if(ws)break}
+ if(!ws)throw new Error('Không tìm thấy sheet có cột BTS_CODE và nhóm "Materials" (sheet Sumary).');
+ const H=rows[h].map(S),col=k=>H.findIndex(c=>c.toLowerCase()===k.toLowerCase());
+ const cPro=col('Pro'),cPos=col('Position'),cName=col('BTS_NAME'),cCode=col('BTS_CODE');
+ const m0=H.findIndex(c=>/^materials$/i.test(c));
+ let nameRow=-1;for(let i=h+1;i<h+5;i++)if(S(rows[i][m0])){nameRow=i;break}
+ const codeRow=nameRow+1;
+ const mats=[];
+ for(let c=m0;c<rows[nameRow].length;c++){const nm=S(rows[nameRow][c]);if(!nm||/^note/i.test(nm)||/^note/i.test(H[c]))break;
+  mats.push({col:c,name:nm.replace(/^#\s*/,'').replace(/\s+/g,' '),codes:splitCodes(rows[codeRow][c])})}
+ const sites=[];
+ for(let i=codeRow+1;i<rows.length;i++){const r=rows[i],code=S(r[cCode]).toUpperCase();if(!SITE_RE.test(code))continue;
+  const q=mats.map(m=>Math.max(0,num(r[m.col])));
+  sites.push({prov:normProv(r[cPro]),pos:S(r[cPos]),name:S(r[cName]),code,q})}
+ // tồn kho NATCOM_NEW + tên hàng
+ const stock={},names2={};
+ for(const n of wb.SheetNames){if(!/kho\s*new/i.test(n))continue;const r=XLSX.utils.sheet_to_json(wb.Sheets[n],{header:1,defval:'',raw:true});
+  let hh=r.findIndex(x=>x.some(c=>S(c)==='Code'));if(hh<0)continue;const X=r[hh].map(S),ci=X.indexOf('Code'),qi=X.findIndex(c=>/^quantity/i.test(c)),ni=X.findIndex(c=>/name/i.test(c));
+  for(let i=hh+1;i<r.length;i++){const cd=normCode(r[i][ci]);if(!cd)continue;stock[cd]=(stock[cd]||0)+num(r[i][qi]);if(!names2[cd])names2[cd]=S(r[i][ni])}}
+ return {sheet:ws,mats,sites,stock,names:names2};
+}
+
+function parseExport(wb,fileName){
+ const r=XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]],{header:1,defval:'',raw:true});
+ const h=r.findIndex(x=>x.some(c=>/^export code$/i.test(S(c))));
+ if(h<0)throw new Error(fileName+': không thấy cột "Export code" — không phải file tổng xuất?');
+ const H=r[h].map(c=>S(c).toLowerCase()),g=k=>H.indexOf(k);
+ const ix={out:g('stock out'),date:g('date out'),px:g('export code'),yc:g('export request'),name:g('equipment name'),code:g('equipment code'),unit:g('unit'),qreq:g('quantity request'),qty:g('quantity real export'),price:g('unit price export'),cons:g('construction code'),rcv:g('stock receiver'),grp:g('group receiver'),who:g('recipient'),st:g('status'),note:g('interpretation')};
+ const out=[];
+ for(let i=h+1;i<r.length;i++){const x=r[i],px=S(x[ix.px]);if(!px)continue;
+  let d=x[ix.date];if(typeof d==='number'){const t=XLSX.SSF.parse_date_code(d);d=t?`${String(t.d).padStart(2,'0')}/${String(t.m).padStart(2,'0')}/${t.y}`:d}
+  out.push({out:S(x[ix.out]),date:S(d),px,yc:S(x[ix.yc]),name:S(x[ix.name]),code:normCode(x[ix.code]),unit:S(x[ix.unit]),qty:num(x[ix.qty]),cons:S(x[ix.cons]).toUpperCase(),rcv:S(x[ix.rcv]),grp:S(x[ix.grp]),who:S(x[ix.who]),st:S(x[ix.st]),note:S(x[ix.note]).replace(/\s+/g,' '),file:fileName,
+   sig:[px,x[ix.code],x[ix.qty],x[ix.cons],x[ix.rcv],x[ix.note],x[ix.date],x[ix.qreq],x[ix.price]].map(S).join('|')})}
+ return out;
+}
+// gộp nhiều file: dòng giống hệt nhau giữa các file chỉ tính một lần (trong 1 file vẫn giữ đủ)
+function mergeExports(lists){
+ const best={},res=[];
+ for(const L of lists){const seen={};
+  for(const e of L){seen[e.sig]=(seen[e.sig]||0)+1;if(seen[e.sig]>(best[e.sig]||0))res.push(e)}
+  for(const k in seen)best[k]=Math.max(best[k]||0,seen[k])}
+ return res;
+}
+function analyze(plan,exps,cfg){
+ const codeGroup={};plan.mats.forEach((m,j)=>m.codes.forEach(c=>codeGroup[c]=j));
+ const siteIdx={};plan.sites.forEach((s,i)=>siteIdx[s.code]=i);
+ const planRe=new RegExp('\\b('+plan.sites.map(s=>s.code).join('|')+')','i');
+ const dcKeys=S(cfg.dc).split(/[,;\s]+/).filter(Boolean);
+ const provOfRcv=n=>{for(const p of PROVS){const re=cfg.prov[p]&&cfg.prov[p].re;if(!re)continue;try{if(new RegExp(re,'i').test(n))return p}catch(e){}}return ''};
+ const dumezRe=(()=>{try{return new RegExp(cfg.dumezName||'^$','i')}catch(e){return /^$/}})();
+ const act=plan.sites.map(()=>plan.mats.map(()=>0));
+ const slips=plan.sites.map(()=>plan.mats.map(()=>new Set()));
+ const siteSlips=plan.sites.map(()=>new Set());
+ const lines=[];const warns={outPlan:[],byNote:[],extraMat:{}};
+ const dz={};PROVS.forEach(p=>dz[p]=plan.mats.map(()=>0));const dzLines=[];
+ for(const e of exps){
+  const j=codeGroup[e.code];
+  // Dumez → chi nhánh
+  if(dumezRe.test(e.out)&&e.rcv){const p=provOfRcv(e.rcv);
+   if(p&&j!=null&&(!dcKeys.length||dcKeys.some(k=>e.note.includes(k)))){dz[p][j]+=e.qty;dzLines.push({...e,prov:p,mat:j})}continue}
+  if(e.rcv)continue; // chuyển kho khác, không phải xuất ra trạm
+  let m=e.cons.match(SITE_RE),site=m?m[0]:'',how='Mã CT';
+  if(!(site in siteIdx)){const mm=e.note.match(planRe);if(mm){site=mm[1].toUpperCase();how='Diễn giải'}else site=''}
+  if(!site){if(j!=null&&dcKeys.length&&dcKeys.some(k=>e.note.includes(k)))warns.outPlan.push(e);continue}
+  const i=siteIdx[site];siteSlips[i].add(e.px);
+  if(how==='Diễn giải')warns.byNote.push({...e,site});
+  if(j==null){const k=site+'|'+e.code;(warns.extraMat[k]=warns.extraMat[k]||{site,prov:plan.sites[i].prov,code:e.code,name:e.name,qty:0,px:new Set()});warns.extraMat[k].qty+=e.qty;warns.extraMat[k].px.add(e.px);continue}
+  act[i][j]+=e.qty;slips[i][j].add(e.px);lines.push({...e,site,mat:j,how})}
+ const st=(p,a)=>a===0&&p>0?'Chưa xuất':a<p?'Thiếu':a>p?'Thừa':'Đủ';
+ const sites=plan.sites.map((s,i)=>{const items=plan.mats.map((m,j)=>({j,p:s.q[j],a:act[i][j],st:st(s.q[j],act[i][j]),px:[...slips[i][j]]})).filter(x=>x.p>0||x.a>0);
+  const c={Đủ:0,Thiếu:0,'Chưa xuất':0,Thừa:0};items.forEach(x=>c[x.st]++);
+  const any=items.some(x=>x.a>0);
+  const status=!any?'Chưa xuất':c.Thừa?'Có thừa':(c.Thiếu||c['Chưa xuất'])?'Đang thiếu':'Hoàn thành';
+  return {...s,idx:i,items,c,status,px:[...siteSlips[i]]}});
+ const planProv={};PROVS.forEach(p=>planProv[p]=plan.mats.map(()=>0));
+ plan.sites.forEach(s=>{if(!planProv[s.prov])planProv[s.prov]=plan.mats.map(()=>0);s.q.forEach((q,j)=>planProv[s.prov][j]+=q)});
+ return {sites,lines,warns,dz,dzLines,planProv};
+}
+function consCode(cfg,s){return S(cfg.cons||'{SITE}').replace('{SITE}',s.code).replace('{NAME}',s.name)}
+function matCode(plan,j,choice){return choice[j]||plan.mats[j].codes[0]||''}
+function matName(plan,j,code,exNames){return plan.names[code]||exNames[code]||plan.mats[j].name}
+function buildDumezRows(plan,res,cfg,choice,mode,exNames,qOverride){
+ const rows=[];
+ for(const p of PROVS){if(!res.planProv[p])continue;plan.mats.forEach((m,j)=>{const pl=res.planProv[p][j];if(!pl&&!res.dz[p][j])return;
+  const done=res.dz[p][j];const def=mode==='plan'?pl:Math.max(0,pl-done);const key=p+'|'+j;
+  const q=qOverride&&key in qOverride?qOverride[key]:def;const code=matCode(plan,j,choice);
+  rows.push({key,prov:p,j,code,name:matName(plan,j,code,exNames),plan:pl,done,q,wh:cfg.prov[p].wh,emp:cfg.prov[p].empD})})}
+ return rows;
+}
+function buildSiteRows(plan,res,cfg,choice,mode,exNames){
+ const rows=[];
+ for(const s of res.sites)for(const it of s.items){if(!it.p)continue;const q=mode==='plan'?it.p:Math.max(0,it.p-it.a);const code=matCode(plan,it.j,choice);
+  rows.push({prov:s.prov,site:s.code,sname:s.name,cons:consCode(cfg,s),j:it.j,code,name:matName(plan,it.j,code,exNames),plan:it.p,done:it.a,q,wh:(cfg.prov[s.prov]||{}).wh||'',grp:(cfg.prov[s.prov]||{}).grp||'',emp:(cfg.prov[s.prov]||{}).empS||''})}
+ return rows;
+}
+function aoaDumez(rows,cfg){const a=[HDR];let n=0;for(const r of rows)if(r.q>0)a.push([++n,cfg.dumez,r.code,r.name,r.q,'',r.wh,'','',r.emp]);return a}
+function aoaSite(rows){const a=[HDR];let n=0;for(const r of rows)if(r.q>0)a.push([++n,r.wh,r.code,r.name,r.q,r.grp,'','',r.cons,r.emp]);return a}
+function xlsBook(aoa){const wb=XLSX.utils.book_new();const ws=XLSX.utils.aoa_to_sheet(aoa);
+ for(let i=1;i<aoa.length;i++){const ref=XLSX.utils.encode_cell({r:i,c:2});if(ws[ref])ws[ref]={t:'s',v:String(aoa[i][2])}}
+ ws['!cols']=[6,16,12,50,10,16,16,12,18,22].map(w=>({wch:w}));XLSX.utils.book_append_sheet(wb,ws,'Sheet1');return wb}
+function reportAoa(plan,res){
+ const R={};
+ const p1=[['Tỉnh','Số trạm','Hoàn thành','Đang thiếu','Chưa xuất','Có thừa','% trạm hoàn thành']];
+ for(const p of PROVS){const L=res.sites.filter(s=>s.prov===p);if(!L.length)continue;const c=k=>L.filter(s=>s.status===k).length;p1.push([p,L.length,c('Hoàn thành'),c('Đang thiếu'),c('Chưa xuất'),c('Có thừa'),Math.round(c('Hoàn thành')/L.length*1000)/10])}
+ R['TongHop']=p1;
+ const p2=[['Tỉnh','Trạm','Tên trạm','Trạng thái trạm','Nhóm vật tư','Mã hàng','Kế hoạch','Thực xuất','Chênh lệch','Kết quả','Số phiếu xuất']];
+ for(const s of res.sites)for(const it of s.items)p2.push([s.prov,s.code,s.name,s.status,plan.mats[it.j].name,plan.mats[it.j].codes.join(' / '),it.p,it.a,it.a-it.p,it.st,it.px.join(', ')]);
+ R['ChiTietTram']=p2;
+ const p3=[['Tỉnh','Nhóm vật tư','Kế hoạch','Đã chuyển từ kho tổng','Chênh lệch','Kết quả']];
+ for(const p of PROVS){if(!res.planProv[p])continue;plan.mats.forEach((m,j)=>{const pl=res.planProv[p][j],d=res.dz[p][j];if(!pl&&!d)return;p3.push([p,m.name,pl,d,d-pl,d===0&&pl>0?'Chưa chuyển':d<pl?'Thiếu':d>pl?'Thừa':'Đủ'])})}
+ R['Dumez_CN']=p3;
+ const p4=[['Số phiếu','Số YC','Ngày','Kho xuất','Trạm','Khớp theo','Mã hàng','Tên hàng','SL thực xuất','Diễn giải']];
+ for(const e of res.lines)p4.push([e.px,e.yc,e.date,e.out,e.site,e.how,e.code,e.name,e.qty,e.note]);
+ for(const e of res.dzLines)p4.push([e.px,e.yc,e.date,e.out,'→ kho '+e.prov,'Kho nhận',e.code,e.name,e.qty,e.note]);
+ R['PhieuXuat']=p4;
+ const p5=[['Loại cảnh báo','Tỉnh','Trạm/Mã CT','Số phiếu','Mã hàng','Tên hàng','SL','Diễn giải']];
+ for(const e of res.warns.outPlan)p5.push(['Xuất theo QĐ nhưng trạm không có trong kế hoạch','',e.cons,e.px,e.code,e.name,e.qty,e.note]);
+ for(const e of res.warns.byNote)p5.push(['Phiếu thiếu mã công trình — nhận trạm qua diễn giải','',e.site,e.px,e.code,e.name,e.qty,e.note]);
+ for(const k in res.warns.extraMat){const x=res.warns.extraMat[k];p5.push(['Vật tư ngoài danh mục kế hoạch xuất cho trạm KH',x.prov,x.site,[...x.px].join(', '),x.code,x.name,x.qty,''])}
+ R['CanhBao']=p5;
+ return R;
+}
+function controlBook(plan,res){const R=reportAoa(plan,res),wb=XLSX.utils.book_new();for(const k in R){const ws=XLSX.utils.aoa_to_sheet(R[k]);ws['!cols']=R[k][0].map((h,i)=>({wch:i<4?14:Math.min(60,Math.max(10,String(h).length+4))}));XLSX.utils.book_append_sheet(wb,ws,k)}return wb}
+
+// Lưu gọn để đưa lên Google Sheet
+const EXF=['out','date','px','yc','code','qty','cons','rcv','note'];
+function packData(plan,exps,choice,meta){
+ const codes=new Set();plan.mats.forEach(m=>m.codes.forEach(c=>codes.add(c)));
+ const siteSet=new Set(plan.sites.map(s=>s.code));
+ const keep=exps.filter(e=>{const m=e.cons.match(SITE_RE);return codes.has(e.code)||(m&&siteSet.has(m[0]))||plan.sites.some(s=>e.note.includes(s.code))});
+ const names={};keep.forEach(e=>{if(!names[e.code])names[e.code]=e.name});
+ const stock={},pn={};codes.forEach(c=>{if(plan.stock[c]!=null)stock[c]=plan.stock[c];if(plan.names[c])pn[c]=plan.names[c]});
+ return {v:1,meta,choice,plan:{sheet:plan.sheet,mats:plan.mats,sites:plan.sites.map(s=>[s.prov,s.pos,s.name,s.code,s.q]),stock,names:pn},names,exps:keep.map(e=>EXF.map(k=>e[k]))};
+}
+function unpackData(d){
+ const plan={...d.plan,sites:d.plan.sites.map(a=>({prov:a[0],pos:a[1],name:a[2],code:a[3],q:a[4]}))};
+ const exps=d.exps.map(a=>{const e={};EXF.forEach((k,i)=>e[k]=a[i]);e.name=d.names[e.code]||'';return e});
+ return {plan,exps,choice:d.choice||{},meta:d.meta||{}};
+}
+
+</script>
+<script>
+{
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fmt=n=>(Math.round(n*100)/100).toLocaleString('vi-VN');
+const ONLINE=/^https:\/\/script\.google/.test(API_URL);
+const LS=k=>'ycx_'+k;
+const store={get(k,d){try{const v=localStorage.getItem(LS(k));return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem(LS(k),JSON.stringify(v))}catch(e){}},del(k){try{localStorage.removeItem(LS(k))}catch(e){}}};
+
+/* ---------- i18n ---------- */
+const T={
+appName:['Yêu cầu xuất & Kiểm soát phiếu','Export Requests & Slip Control','Demann Sòti & Kontwòl Fich'],
+user:['Tài khoản','Username','Itilizatè'],pass:['Mật khẩu','Password','Modpas'],login:['Đăng nhập','Sign in','Konekte'],logout:['Đăng xuất','Sign out','Dekonekte'],
+nDash:['Tổng quan','Overview','Apèsi'],nData:['Dữ liệu & cấu hình','Data & settings','Done & konfig'],nDumez:['YC xuất Dumez → CN','Dumez → Branch request','Demann Dumez → Branch'],nSite:['YC xuất CN → Trạm','Branch → Site request','Demann Branch → Sit'],nCtl:['Kiểm soát phiếu','Slip control','Kontwòl fich'],nWarn:['Cảnh báo','Alerts','Alèt'],nHist:['Lịch sử YC','Request history','Istwa demann'],nUsers:['Tài khoản','Accounts','Kont'],
+sub_dash:['Kế hoạch ↔ phiếu xuất thực tế','Plan vs actual export slips','Plan vs fich sòti'],sub_data:['Nạp file, chọn mã, cấu hình kho — rồi lưu lên Google Sheet','Load files, pick codes, configure — then save to Google Sheet','Chaje fichye, konfigire, sove'],sub_dumez:['Tạo file import theo mẫu Mau_Import_YC_Xuat_Dumez','Import file in Dumez template','Fichye enpò modèl Dumez'],sub_site:['Tạo file import theo mẫu Mau_Import_YC_Xuat_ra_tram','Import file in site template','Fichye enpò modèl sit'],sub_ctl:['Đối chiếu tổng xuất với kế hoạch từng trạm','Export summary vs plan per site','Konpare pa sit'],sub_warn:['Các điểm cần xử lý','Items needing action','Sa pou regle'],sub_hist:['Các file YC đã tạo','Generated request files','Fichye ki fèt'],sub_users:['Mật khẩu và phân quyền','Passwords and roles','Modpas ak wòl'],
+noData:['Chưa có dữ liệu.','No data yet.','Poko gen done.'],noDataHint:['Admin vào "Dữ liệu & cấu hình" để nạp file kế hoạch và tổng xuất, rồi bấm Lưu lên Google Sheet.','An admin loads the plan and export files in "Data & settings", then saves to Google Sheet.','Admin chaje fichye yo nan "Done & konfig".'],
+siteStatus:['Trạng thái trạm','Site status','Eta sit'],provProg:['Tiến độ xuất ra trạm theo chi nhánh','Site export progress by branch','Pwogrè pa branch'],matProg:['Tiến độ theo vật tư (toàn kế hoạch)','Progress by material (whole plan)','Pwogrè pa materyèl'],lgSite:['Đã xuất ra trạm','Exported to sites','Soti nan sit'],lgDz:['Kho tổng đã chuyển CN','Dumez sent to branches','Dumez voye branch'],
+kTotal:['Trạm trong kế hoạch','Sites in plan','Sit nan plan'],stHT:['Hoàn thành','Complete','Fini'],stDT:['Đang thiếu','Short','Manke'],stCX:['Chưa xuất','Not exported','Poko soti'],stCT:['Có thừa','Over','Twòp'],
+stDu:['Đủ','OK','OK'],stThieu:['Thiếu','Short','Manke'],stChua:['Chưa xuất','Not exported','Poko soti'],stThua:['Thừa','Over','Twòp'],
+kLines:['dòng vật tư đã đủ','material lines OK','liy OK'],kPct:['% khối lượng đã xuất','% quantity exported','% kantite soti'],
+fPlan:['① File kế hoạch (Annex)','① Plan file (Annex)','① Fichye plan'],fPlanHint:['Đọc sheet Sumary (trạm × vật tư) và sheet "kho new" (tồn NATCOM_NEW)','Reads sheet Sumary (site × material) and "kho new" (NATCOM_NEW stock)','Li fèy Sumary ak "kho new"'],fExp:['② File tổng xuất (Export_Summary)','② Export summary files','② Fichye Export_Summary'],fExpHint:['Chọn được nhiều file, nhiều tháng; dòng trùng tự loại','Several files/months allowed; duplicates removed','Plizyè fichye posib'],clrExp:['Xoá các file tổng xuất đã nạp','Clear loaded export files','Efase fichye yo'],
+matTitle:['Vật tư trong kế hoạch','Materials in plan','Materyèl nan plan'],matHint:['Nhóm có nhiều mã thay thế: chọn mã dùng để tạo YC. Khi đối chiếu, mọi mã trong nhóm đều được tính.','For groups with alternate codes pick the one used in requests; control counts all codes.','Chwazi kòd pou demann'],
+hGroup:['Nhóm vật tư','Material group','Gwoup'],hAlt:['Mã thay thế (tồn)','Alternate codes (stock)','Kòd (stòk)'],hUse:['Mã tạo YC','Request code','Kòd demann'],hPlanTot:['Tổng KH','Plan total','Total plan'],hStock:['Tồn NATCOM_NEW','NATCOM_NEW stock','Stòk'],
+cfgTitle:['Cấu hình mã kho / đơn vị','Warehouse / unit codes','Kòd depo'],cDumez:['Mã kho tổng','Central warehouse code','Kòd depo santral'],cDumezName:['Tên kho tổng trong tổng xuất (regex)','Central warehouse name in export (regex)','Non depo santral'],cCons:['Mã công trình','Construction code','Kòd chantye'],cDC:['Từ khoá QĐ','Decision keyword','Mo kle desizyon'],
+hProv:['Tỉnh','Branch','Branch'],hWh:['Mã kho CN','Branch warehouse','Depo branch'],hGrp:['Mã đơn vị nhận','Receive group','Gwoup resevwa'],hEmpD:['NV nhận (Dumez→CN)','Receiver (Dumez→Br)','Resevwa (Dumez)'],hEmpS:['NV nhận (ra trạm)','Receiver (to site)','Resevwa (sit)'],hRe:['Nhận diện kho CN trong tổng xuất','Branch name pattern in export','Modèl non branch'],cfgReset:['Khôi phục mặc định','Reset defaults','Retabli'],
+saveSheet:['Lưu lên Google Sheet','Save to Google Sheet','Sove sou Google Sheet'],qty:['Số lượng','Quantity','Kantite'],mRemainDz:['KH − đã chuyển từ kho tổng','Plan − already sent','Plan − deja voye'],mPlan:['= Kế hoạch','= Plan','= Plan'],mRemain:['Phần còn thiếu (KH − đã xuất)','Remaining (plan − exported)','Rès (plan − soti)'],
+dlDumez:['Tải file YC xuất Dumez (.xls)','Download Dumez request (.xls)','Telechaje demann Dumez'],dumezHint:['"Đã chuyển" = phiếu kho tổng → kho chi nhánh trong tổng xuất (lọc theo từ khoá QĐ). Sửa được ô SL YC. Dòng 0 không vào file.','"Sent" = central → branch slips in the export file (filtered by decision keyword). Edit quantities freely; zero lines are skipped.','Ou ka chanje kantite yo'],
+hWhR:['Kho nhận','Receive wh','Depo resevwa'],hWhX:['Kho xuất','Export wh','Depo sòti'],hCode:['Mã hàng','Code','Kòd'],hName:['Tên hàng','Name','Non'],hPlan:['KH','Plan','Plan'],hDone:['Đã chuyển','Sent','Voye'],hReq:['SL YC','Req. qty','Kantite'],hStockW:['Cảnh báo tồn','Stock alert','Alèt stòk'],hExp:['Đã xuất','Exported','Soti'],hSite:['Trạm','Site','Sit'],hCons:['Mã CT','Constr.','Chantye'],hSName:['Tên','Name','Non'],hSt:['Trạng thái','Status','Eta'],hPx:['Phiếu xuất','Export slips','Fich'],
+dlSite:['Tải file YC xuất ra trạm (.xls)','Download site request (.xls)','Telechaje demann sit'],dlEach:['Tải riêng từng chi nhánh','One file per branch','Yon fichye pa branch'],dlCtl:['Tải báo cáo kiểm soát (.xlsx)','Download control report (.xlsx)','Telechaje rapò'],ctlHint:['Bấm vào trạm để xem từng vật tư và số phiếu xuất.','Click a site to see each material and slip numbers.','Klike sou yon sit'],
+search:['Tìm trạm…','Search site…','Chèche sit…'],searchPx:['Tìm trạm / số phiếu…','Search site / slip…','Chèche…'],all:['Tất cả','All','Tout'],
+hTime:['Thời gian','Time','Lè'],hType:['Loại','Type','Tip'],hLines:['Số dòng','Lines','Liy'],hTotal:['Tổng SL','Total qty','Total'],hFile:['File','File','Fichye'],
+chPass:['Đổi mật khẩu','Change password','Chanje modpas'],oldPass:['Mật khẩu cũ','Old password','Ansyen'],newPass:['Mật khẩu mới','New password','Nouvo'],save:['Lưu','Save','Sove'],addUser:['Thêm tài khoản','Add account','Ajoute kont'],fullName:['Họ tên','Full name','Non'],add:['Thêm','Add','Ajoute'],userList:['Danh sách tài khoản','Accounts','Kont yo'],role:['Quyền','Role','Wòl'],del:['Xoá','Delete','Efase'],
+roleHint:['admin: nạp dữ liệu, cấu hình, quản lý tài khoản. user: xem, tải file YC và báo cáo.','admin: load data, settings, accounts. user: view and download requests and reports.','admin: tout; user: gade ak telechaje'],
+online:['Đã kết nối Google Sheet','Connected to Google Sheet','Konekte'],offline:['Chế độ offline (máy này)','Offline mode (this device)','Mòd offline'],
+w1:['Xuất ra trạm vượt kế hoạch','Site exports above plan','Twòp nan sit'],w2:['Kho tổng chuyển về CN vượt kế hoạch','Central → branch above plan','Twòp Dumez → branch'],w3:['Phiếu theo QĐ nhưng trạm không thuộc kế hoạch','Decision slips for sites outside this plan','Sit pa nan plan'],w4:['Phiếu thiếu mã công trình (nhận trạm qua diễn giải)','Slips missing construction code','Fich san kòd chantye'],w5:['Vật tư ngoài danh mục kế hoạch xuất cho trạm','Non-plan materials sent to plan sites','Materyèl pa nan plan'],w6:['Tồn kho tổng không đủ cho YC Dumez','Central stock below request','Stòk pa ase'],
+saved:['Đã lưu lên Google Sheet','Saved to Google Sheet','Sove'],dataAt:['Dữ liệu cập nhật','Data updated','Done mete ajou'],
+};
+let lang=store.get('lang','vi');const LI={vi:0,en:1,ht:2};
+const t=k=>(T[k]||[k])[LI[lang]]||T[k]?.[0]||k;
+function applyLang(){document.documentElement.lang=lang;$$('[data-i]').forEach(e=>e.textContent=t(e.dataset.i));$$('[data-ph]').forEach(e=>e.placeholder=t(e.dataset.ph));
+ $$('.langs').forEach(b=>b.innerHTML=['vi','en','ht'].map(l=>`<button type="button" data-l="${l}" class="${l===lang?'on':''}">${l.toUpperCase()}</button>`).join(''));setTitle();renderAll()}
+document.addEventListener('click',e=>{const b=e.target.closest('.langs button');if(b){lang=b.dataset.l;store.set('lang',lang);applyLang()}});
+
+/* ---------- UI helpers ---------- */
+let toastT;function toast(m,err){const el=$('#toast');el.textContent=m;el.className='on'+(err?' err':'');clearTimeout(toastT);toastT=setTimeout(()=>el.className='',4000)}
+function busy(m){$('#busy').hidden=!m;if(m)$('#busyT').textContent=m}
+async function api(action,body={}){
+ const r=await fetch(API_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({action,token:session&&session.token,...body})});
+ const j=await r.json();if(!j.ok){if(j.error==='AUTH'){doLogout(true);throw new Error('Phiên đăng nhập hết hạn')}throw new Error(j.error||'Lỗi')}return j}
+
+/* ---------- state ---------- */
+let session=store.get('session',null),cfg=null,plan=null,exps=[],expLists=[],expFiles=[],choice={},meta={},res=null,exNames={},dOver={},hist=[],page='dash',stFilter='',open=new Set();
+const isAdmin=()=>!ONLINE||(session&&session.user.role==='admin');
+function initCfg(c){cfg=JSON.parse(JSON.stringify(DEF_CFG));if(c&&c.prov){Object.assign(cfg,c);cfg.prov={};for(const p of PROVS)cfg.prov[p]={...DEF_CFG.prov[p],...(c.prov[p]||{})}}}
+
+/* ---------- login ---------- */
+$('#lform').onsubmit=async e=>{e.preventDefault();$('#lerr').textContent='';$('#lbtn').disabled=true;
+ try{const j=await api('login',{username:$('#lu').value,password:$('#lp').value});session={token:j.token,user:j.user};store.set('session',session);$('#lp').value='';await enter()}
+ catch(err){$('#lerr').textContent=err.message}finally{$('#lbtn').disabled=false}};
+function doLogout(silent){if(session&&ONLINE&&!silent)api('logout').catch(()=>{});session=null;store.del('session');$('#app').hidden=true;$('#login').hidden=false}
+$('#logout').onclick=()=>doLogout();
+let idle;const IDLE_MIN=30;function bump(){clearTimeout(idle);if(ONLINE&&session)idle=setTimeout(()=>{doLogout();toast('Tự đăng xuất do không thao tác')},IDLE_MIN*60000)}
+['click','keydown','mousemove','touchstart'].forEach(ev=>document.addEventListener(ev,bump,{passive:true}));
+
+async function enter(){
+ $('#login').hidden=true;$('#app').hidden=false;bump();
+ $('#uName').textContent=ONLINE?`${session.user.name||session.user.username} · ${session.user.role}`:'Offline · admin';
+ $$('[data-admin]').forEach(e=>e.hidden=!isAdmin());
+ const c=$('#conn');c.classList.toggle('off',!ONLINE);c.lastChild.textContent=ONLINE?t('online'):t('offline');
+ if(ONLINE){busy('Đang tải dữ liệu từ Google Sheet…');
+  try{const j=await api('load');initCfg(j.config&&j.config.cfg);hist=j.history||[];
+   if(j.data){const u=unpackData(j.data);plan=u.plan;exps=u.exps;choice=u.choice;meta=u.meta;exNames={};exps.forEach(x=>{if(!exNames[x.code])exNames[x.code]=x.name})}}
+  catch(err){toast(err.message,true)}finally{busy()}}
+ else{initCfg(store.get('cfg',null));const d=store.get('data',null);if(d){const u=unpackData(d);plan=u.plan;exps=u.exps;choice=u.choice;meta=u.meta;exps.forEach(x=>{if(!exNames[x.code])exNames[x.code]=x.name})}hist=store.get('hist',[])}
+ renderCfg();recalc();applyLang();go(page)}
+
+/* ---------- navigation ---------- */
+function setTitle(){const b=$(`#nav button[data-p="${page}"] span`);$('#pTitle').textContent=b?b.textContent:'';$('#pSub').textContent=t('sub_'+page);
+ $('#dataInfo').textContent=meta&&meta.savedAt?`${t('dataAt')}: ${meta.savedAt}${meta.by?' · '+meta.by:''}`:''}
+function go(p){if(p==='data'&&!isAdmin())p='dash';page=p;$$('#nav button').forEach(b=>b.classList.toggle('on',b.dataset.p===p));$$('main>section').forEach(s=>s.hidden=s.id!=='p-'+p);setTitle();if(p==='users')loadUsers();try{history.replaceState(null,'','#'+p)}catch(e){}}
+$('#nav').onclick=e=>{const b=e.target.closest('button');if(b)go(b.dataset.p)};
+
+/* ---------- config ---------- */
+function renderCfg(){if(!cfg)return;$('#cDumez').value=cfg.dumez;$('#cDumezName').value=cfg.dumezName;$('#cCons').value=cfg.cons;$('#cDC').value=cfg.dc;
+ $('#cfgBody').innerHTML=PROVS.map(p=>`<tr><td><b>${p}</b></td>${['wh','grp','empD','empS','re'].map(k=>`<td><input type="text" data-p="${p}" data-k="${k}" value="${esc(cfg.prov[p][k])}" ${isAdmin()?'':'disabled'}></td>`).join('')}</tr>`).join('')}
+let cfgDirty=false;
+function cfgChanged(){cfgDirty=true;if(!ONLINE)store.set('cfg',cfg);recalc();$('#saveMsg').textContent='• chưa lưu lên Google Sheet'}
+document.addEventListener('change',e=>{const x=e.target;
+ if(x.dataset.p&&x.dataset.k){cfg.prov[x.dataset.p][x.dataset.k]=x.value.trim();cfgChanged()}
+ else if(['cDumez','cDumezName','cCons','cDC'].includes(x.id)){cfg[{cDumez:'dumez',cDumezName:'dumezName',cCons:'cons',cDC:'dc'}[x.id]]=x.value.trim();cfgChanged()}
+ else if(x.dataset.mat!=null){choice[x.dataset.mat]=x.value;cfgChanged()}
+ else if(x.dataset.dk){dOver[x.dataset.dk]=Math.max(0,num(x.value));renderDumez()}
+ else if(x.id==='dMode'){dOver={};renderDumez()}else if(x.id==='dProv')renderDumez();
+ else if(['sMode','sProv'].includes(x.id))renderSite();else if(x.id==='cProv')renderCtl()});
+$('#cfgReset').onclick=()=>{initCfg(null);renderCfg();cfgChanged()};
+
+/* ---------- files ---------- */
+const readWb=f=>f.arrayBuffer().then(b=>XLSX.read(b,{type:'array'}));
+$('#fPlan').onchange=async e=>{const f=e.target.files[0];if(!f)return;busy('Đang đọc '+f.name+'…');
+ try{plan=parsePlan(await readWb(f));meta.planFile=f.name;
+  plan.mats.forEach((m,j)=>{if(!choice[j]||!m.codes.includes(choice[j]))choice[j]=m.codes.slice().sort((a,b)=>(plan.stock[b]||0)-(plan.stock[a]||0))[0]||''});
+  $('#sPlan').innerHTML=`✔ <b>${esc(f.name)}</b> — ${plan.sites.length} trạm · ${plan.mats.length} nhóm vật tư · tồn ${Object.keys(plan.stock).length} mã`;$('#dPlan').classList.add('ok');cfgChanged()}
+ catch(err){$('#sPlan').textContent='✖ '+err.message;toast(err.message,true)}finally{busy();e.target.value=''}};
+$('#fExp').onchange=async e=>{const fs=[...e.target.files];if(!fs.length)return;const msgs=[];
+ for(const f of fs){busy('Đang đọc '+f.name+'…');try{const L=parseExport(await readWb(f),f.name);expLists.push(L);expFiles.push(f.name);msgs.push(`✔ ${esc(f.name)}: ${L.length} dòng`)}catch(err){msgs.push('✖ '+esc(err.message))}}
+ busy();exps=mergeExports(expLists);meta.expFiles=expFiles.slice();exNames={};exps.forEach(x=>{if(!exNames[x.code])exNames[x.code]=x.name});
+ $('#sExp').innerHTML=msgs.join('<br>')+`<br>→ <b>${exps.length}</b> dòng (đã loại trùng) từ ${expFiles.length} file`;$('#dExp').classList.add('ok');e.target.value='';cfgChanged()};
+$('#clrExp').onclick=()=>{expLists=[];expFiles=[];exps=[];meta.expFiles=[];$('#sExp').textContent='';$('#dExp').classList.remove('ok');cfgChanged()};
+
+$('#saveSheet').onclick=async()=>{if(!plan)return toast('Chưa có file kế hoạch',true);
+ const now=new Date();meta.savedAt=`${String(now.getDate()).padStart(2,'0')}/${String(now.getMonth()+1).padStart(2,'0')}/${now.getFullYear()} ${String(now.getHours()).padStart(2,'0')}:${String(now.getMinutes()).padStart(2,'0')}`;meta.by=session?session.user.username:'offline';
+ const data=packData(plan,exps,choice,meta);
+ if(!ONLINE){store.set('data',data);store.set('cfg',cfg);cfgDirty=false;$('#saveMsg').textContent='✔ Đã lưu trên máy này (offline)';setTitle();return}
+ busy('Đang lưu lên Google Sheet…');
+ try{await api('saveConfig',{config:{cfg}});await api('saveData',{data,report:reportAoa(plan,res)});cfgDirty=false;$('#saveMsg').textContent='✔ '+t('saved')+' · '+meta.savedAt;toast(t('saved'));setTitle()}
+ catch(err){toast(err.message,true);$('#saveMsg').textContent='✖ '+err.message}finally{busy()}};
+
+/* ---------- analysis & render ---------- */
+function provOpts(sel){const v=sel.value;sel.innerHTML=`<option value="">${t('all')}</option>`+PROVS.map(p=>`<option ${p===v?'selected':''}>${p}</option>`).join('')}
+function recalc(){res=plan&&cfg?analyze(plan,exps,cfg):null;renderAll()}
+function renderAll(){if(!cfg)return;['#dProv','#sProv','#cProv'].forEach(s=>provOpts($(s)));renderMats();renderDash();renderDumez();renderSite();renderCtl();renderWarn();renderHist()}
+const COL={'Hoàn thành':'var(--ok)','Đang thiếu':'var(--warn)','Chưa xuất':'var(--bad)','Có thừa':'var(--info)'};
+const STK={'Hoàn thành':'stHT','Đang thiếu':'stDT','Chưa xuất':'stCX','Có thừa':'stCT','Đủ':'stDu','Thiếu':'stThieu','Thừa':'stThua'};
+const CLS={'Hoàn thành':'s-ok','Đang thiếu':'s-thieu','Chưa xuất':'s-chua','Có thừa':'s-thua','Đủ':'s-ok','Thiếu':'s-thieu','Thừa':'s-thua'};
+const tag=s=>`<span class="tag ${CLS[s]||'s-chua'}">${esc(t(STK[s]||s))}</span>`;
+
+function renderMats(){if(!plan){$('#tMat tbody').innerHTML='';return}const tot=plan.mats.map((m,j)=>plan.sites.reduce((a,s)=>a+s.q[j],0));
+ $('#tMat tbody').innerHTML=plan.mats.map((m,j)=>`<tr><td>${j+1}</td><td>${esc(m.name)}</td><td>${m.codes.map(c=>`${esc(c)} <span class="mut">(${fmt(plan.stock[c]||0)})</span>`).join('<br>')}</td><td>${m.codes.length>1?`<select data-mat="${j}">${m.codes.map(c=>`<option ${c===choice[j]?'selected':''}>${esc(c)}</option>`).join('')}</select>`:esc(m.codes[0]||'')}</td><td class="n">${fmt(tot[j])}</td><td class="n">${fmt(plan.stock[choice[j]]||0)}</td></tr>`).join('')}
+
+function renderDash(){const has=!!res;$('#noData').hidden=has;$('#dashBody').hidden=!has;if(!has)return;
+ const S0=res.sites,c=k=>S0.filter(s=>s.status===k).length;
+ let lp=0,la=0,ok=0,tl=0;S0.forEach(s=>s.items.forEach(it=>{lp+=it.p;la+=Math.min(it.a,it.p);tl++;if(it.st==='Đủ')ok++}));
+ $('#kpis').innerHTML=[['','kTotal',S0.length,`${tl} ${t('hLines').toLowerCase()}`],['Hoàn thành','stHT',c('Hoàn thành'),''],['Đang thiếu','stDT',c('Đang thiếu'),''],['Chưa xuất','stCX',c('Chưa xuất'),''],['Có thừa','stCT',c('Có thừa'),''],['%','kPct',(lp?Math.round(la/lp*1000)/10:0)+'%',`${ok}/${tl} ${t('kLines')}`]]
+  .map(([k,l,v,s])=>`<div class="kpi" data-k="${k}" style="--c:${COL[k]||'var(--or)'}"><span>${esc(t(l))}</span><b>${esc(v)}</b><small>${esc(s)}</small></div>`).join('');
+ // donut
+ const parts=['Hoàn thành','Đang thiếu','Có thừa','Chưa xuất'].map(k=>[k,c(k)]),tot=S0.length||1;let a0=-Math.PI/2,svg='';
+ for(const [k,v] of parts){if(!v)continue;const a1=a0+v/tot*Math.PI*2,big=a1-a0>Math.PI?1:0,R=88,r=56,p=(a,rr)=>`${100+rr*Math.cos(a)} ${100+rr*Math.sin(a)}`;
+  svg+=v===tot?`<circle cx="100" cy="100" r="72" fill="none" stroke="${COL[k]}" stroke-width="32"/>`:`<path d="M${p(a0,R)} A${R} ${R} 0 ${big} 1 ${p(a1,R)} L${p(a1,r)} A${r} ${r} 0 ${big} 0 ${p(a0,r)}Z" fill="${COL[k]}"/>`;a0=a1}
+ $('#donut').innerHTML=svg+`<text x="100" y="98" text-anchor="middle" font-size="30" font-weight="800" fill="currentColor">${S0.length}</text><text x="100" y="120" text-anchor="middle" font-size="12" fill="currentColor" opacity=".6">${esc(t('hSite'))}</text>`;
+ $('#leg').innerHTML=parts.map(([k,v])=>`<div><i style="background:${COL[k]}"></i>${esc(t(STK[k]))}: <b>${v}</b> <span class="mut">(${Math.round(v/tot*100)}%)</span></div>`).join('');
+ $('#provBars').innerHTML=PROVS.map(p=>{const L=S0.filter(s=>s.prov===p);if(!L.length)return'';let pp=0,aa=0;L.forEach(s=>s.items.forEach(it=>{pp+=it.p;aa+=Math.min(it.a,it.p)}));const n=k=>L.filter(s=>s.status===k).length,w=k=>n(k)/L.length*100;
+  return `<div class="pb"><b>${p}</b><div><div class="bar" title="${L.length} trạm"><i style="width:${w('Hoàn thành')}%;background:var(--ok)"></i><i style="width:${w('Có thừa')}%;background:var(--info)"></i><i style="width:${w('Đang thiếu')}%;background:var(--warn)"></i></div><span class="mut">${L.length} ${esc(t('hSite').toLowerCase())} · ${n('Hoàn thành')} ${esc(t('stHT').toLowerCase())} · ${n('Chưa xuất')} ${esc(t('stCX').toLowerCase())}</span></div><span class="n" style="text-align:right;font-weight:700">${pp?Math.round(aa/pp*100):0}%</span></div>`}).join('');
+ $('#matBars').innerHTML=plan.mats.map((m,j)=>{let pp=0,aa=0,dz=0;res.sites.forEach(s=>{pp+=s.q[j];const it=s.items.find(x=>x.j===j);if(it)aa+=it.a});PROVS.forEach(p=>dz+=res.dz[p][j]);if(!pp)return'';
+  const w=x=>Math.min(100,x/pp*100);return `<div class="mrow"><span>${esc(m.name)}</span><div class="mbar"><i style="width:${w(dz)}%;background:color-mix(in srgb,var(--or) 30%,transparent)"></i><i style="width:${w(aa)}%;background:var(--or)"></i></div><span class="n">${fmt(aa)} / ${fmt(pp)}</span></div>`}).join('');
+}
+$('#kpis').onclick=e=>{const k=e.target.closest('.kpi');if(!k||k.dataset.k==='%')return;stFilter=k.dataset.k;go('ctl');renderCtl()};
+
+let dRows=[];
+function renderDumez(){if(!res){$('#dBody').innerHTML='';return}dRows=buildDumezRows(plan,res,cfg,choice,$('#dMode').value,exNames,dOver);
+ const pv=$('#dProv').value,L=dRows.filter(r=>!pv||r.prov===pv),need={};dRows.forEach(r=>need[r.code]=(need[r.code]||0)+r.q);const hasStock=Object.keys(plan.stock).length;
+ $('#dBody').innerHTML=L.map(r=>{const stk=plan.stock[r.code]||0,w=hasStock&&need[r.code]>stk?`<span class="tag s-chua">Tồn ${fmt(stk)} &lt; ${fmt(need[r.code])}</span>`:'';
+  return `<tr><td><b>${r.prov}</b></td><td>${esc(r.wh)}</td><td>${esc(r.code)}</td><td>${esc(r.name)}</td><td class="n">${fmt(r.plan)}</td><td class="n">${fmt(r.done)}</td><td class="n"><input type="number" min="0" data-dk="${r.key}" value="${r.q}" style="width:96px;text-align:right"></td><td>${w}</td></tr>`}).join('');
+ $('#dSum').textContent=`${L.filter(r=>r.q>0).length} dòng`}
+async function logReq(loai,prov,aoa,file){const rows=aoa.slice(1);const rec=[new Date().toLocaleString('vi-VN'),session?session.user.username:'offline',loai,prov||'Tất cả',rows.length,rows.reduce((a,r)=>a+num(r[4]),0),file];
+ if(!ONLINE){hist.unshift(rec);store.set('hist',hist.slice(0,100));renderHist();return}
+ try{const j=await api('logRequest',{loai,prov,rows,file});hist=j.history;renderHist()}catch(e){toast(e.message,true)}}
+function dl(aoa,file,loai,prov){if(aoa.length<2)return toast('Không có dòng nào SL > 0',true);XLSX.writeFile(xlsBook(aoa),file,{bookType:'xls'});logReq(loai,prov,aoa,file)}
+const stamp=()=>{const d=new Date();return `${d.getFullYear()}${String(d.getMonth()+1).padStart(2,'0')}${String(d.getDate()).padStart(2,'0')}_${String(d.getHours()).padStart(2,'0')}${String(d.getMinutes()).padStart(2,'0')}`};
+$('#dDown').onclick=()=>{if(!res)return;const pv=$('#dProv').value;dl(aoaDumez(dRows.filter(r=>!pv||r.prov===pv),cfg),`YC_Xuat_Dumez_${pv||'TatCa'}_${stamp()}.xls`,'Dumez→CN',pv)};
+
+let sRows=[];
+function renderSite(){if(!res){$('#sBody').innerHTML='';return}sRows=buildSiteRows(plan,res,cfg,choice,$('#sMode').value,exNames);
+ const pv=$('#sProv').value,q=$('#sQ').value.trim().toUpperCase(),L=sRows.filter(r=>r.q>0&&(!pv||r.prov===pv)&&(!q||r.site.includes(q)||r.sname.toUpperCase().includes(q)));
+ $('#sBody').innerHTML=L.slice(0,600).map(r=>`<tr><td><b>${r.prov}</b></td><td>${esc(r.wh)}</td><td><b>${esc(r.site)}</b> <span class="mut">${esc(r.sname)}</span></td><td>${esc(r.cons)}</td><td>${esc(r.code)}</td><td>${esc(r.name)}</td><td class="n">${fmt(r.plan)}</td><td class="n">${fmt(r.done)}</td><td class="n"><b>${fmt(r.q)}</b></td></tr>`).join('')+(L.length>600?`<tr><td colspan="9" class="mut">… +${L.length-600} dòng (có đủ trong file tải về)</td></tr>`:'');
+ $('#sSum').textContent=`${L.length} dòng · ${new Set(L.map(r=>r.site)).size} trạm`}
+$('#sQ').oninput=renderSite;
+$('#sDown').onclick=()=>{if(!res)return;const pv=$('#sProv').value;dl(aoaSite(sRows.filter(r=>!pv||r.prov===pv)),`YC_Xuat_Ra_Tram_${pv||'TatCa'}_${stamp()}.xls`,'CN→Trạm',pv)};
+$('#sDownEach').onclick=()=>{if(!res)return;let k=0;PROVS.forEach(p=>{const a=aoaSite(sRows.filter(r=>r.prov===p));if(a.length<2)return;setTimeout(()=>dl(a,`YC_Xuat_Ra_Tram_${p}_${stamp()}.xls`,'CN→Trạm',p),500*k++)})};
+
+function renderCtl(){if(!res){$('#cBody').innerHTML='';$('#stChips').innerHTML='';return}
+ const S0=res.sites;$('#stChips').innerHTML=[['','all',S0.length],...['Hoàn thành','Đang thiếu','Chưa xuất','Có thừa'].map(k=>[k,STK[k],S0.filter(s=>s.status===k).length])].map(([k,l,n])=>`<button class="chip ${k===stFilter?'on':''}" data-k="${k}">${esc(t(l))} · ${n}</button>`).join('');
+ const pv=$('#cProv').value,q=$('#cQ').value.trim().toUpperCase();
+ const L=S0.filter(s=>(!pv||s.prov===pv)&&(!stFilter||s.status===stFilter)&&(!q||s.code.includes(q)||s.name.toUpperCase().includes(q)||s.px.some(x=>x.toUpperCase().includes(q))));
+ $('#cBody').innerHTML=L.map(s=>{let h=`<tr class="site" data-i="${s.idx}"><td>${s.prov}</td><td><b>${esc(s.code)}</b></td><td>${esc(s.name)}</td><td>${tag(s.status)}</td><td class="n">${s.c['Đủ']}</td><td class="n">${s.c['Thiếu']}</td><td class="n">${s.c['Chưa xuất']}</td><td class="n">${s.c['Thừa']}</td><td class="mut">${esc(s.px.join(', '))}</td></tr>`;
+  if(open.has(s.idx))h+=s.items.map(it=>`<tr class="det"><td></td><td colspan="2">${esc(plan.mats[it.j].name)}</td><td>${tag(it.st)}</td><td class="n">KH ${fmt(it.p)}</td><td class="n">↗ ${fmt(it.a)}</td><td class="n" colspan="2">${it.a-it.p>0?'+':''}${fmt(it.a-it.p)}</td><td class="mut">${esc(it.px.join(', '))}</td></tr>`).join('');return h}).join('')||`<tr><td colspan="9" class="empty">—</td></tr>`}
+$('#stChips').onclick=e=>{const b=e.target.closest('.chip');if(!b)return;stFilter=b.dataset.k;renderCtl()};
+$('#cBody').onclick=e=>{const r=e.target.closest('tr.site');if(!r)return;const i=+r.dataset.i;open.has(i)?open.delete(i):open.add(i);renderCtl()};
+$('#cQ').oninput=renderCtl;
+$('#cDown').onclick=()=>{if(res)XLSX.writeFile(controlBook(plan,res),`Kiem_soat_phieu_xuat_${stamp()}.xlsx`)};
+
+function renderWarn(){if(!res){$('#warnBox').innerHTML='';$('#warnCnt').hidden=true;return}const W=res.warns,ex=Object.values(W.extraMat);
+ const dzBad=[];PROVS.forEach(p=>{if(res.planProv[p])plan.mats.forEach((m,j)=>{const pl=res.planProv[p][j],d=res.dz[p][j];if(d>pl)dzBad.push([p,m.name,pl,d])})});
+ const thua=[];res.sites.forEach(s=>s.items.forEach(it=>{if(it.st==='Thừa')thua.push([s.prov,s.code,plan.mats[it.j].name,it.p,it.a,it.px.join(', ')])}));
+ const need={};buildDumezRows(plan,res,cfg,choice,'remain',exNames,{}).forEach(r=>need[r.code]=(need[r.code]||0)+r.q);
+ const stockBad=Object.keys(plan.stock).length?Object.entries(need).filter(([c,q])=>q>(plan.stock[c]||0)).map(([c,q])=>[c,plan.names[c]||exNames[c]||'',q,plan.stock[c]||0,q-(plan.stock[c]||0)]):[];
+ const total=thua.length+dzBad.length+W.outPlan.length+W.byNote.length+stockBad.length;$('#warnCnt').hidden=!total;$('#warnCnt').textContent=total;
+ const box=(k,h,rows,lvl)=>`<details class="card" ${rows.length&&lvl?'open':''}><summary style="cursor:pointer;font-weight:700;font-size:15px">${esc(t(k))} <span class="tag ${rows.length?(lvl?'s-chua':'s-thieu'):'s-ok'}">${rows.length}</span></summary>${rows.length?`<div class="scroll" style="margin-top:10px;max-height:50vh"><table><thead><tr>${h.map(x=>`<th>${esc(x)}</th>`).join('')}</tr></thead><tbody>${rows.slice(0,500).map(r=>`<tr>${r.map(c=>typeof c==='number'?`<td class="n">${fmt(c)}</td>`:`<td>${esc(c)}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`:''}</details>`;
+ $('#warnBox').innerHTML=box('w6',['Mã hàng','Tên hàng','Cần YC','Tồn','Thiếu'],stockBad,1)+box('w1',['Tỉnh','Trạm','Vật tư','KH','Thực xuất','Phiếu'],thua,1)+box('w2',['Tỉnh','Vật tư','KH','Đã chuyển'],dzBad,1)+
+  box('w3',['Số phiếu','Kho xuất','Mã CT','Mã hàng','SL','Diễn giải'],W.outPlan.map(e=>[e.px,e.out,e.cons,e.code,e.qty,e.note]),1)+box('w4',['Số phiếu','Trạm','Mã hàng','SL','Diễn giải'],W.byNote.map(e=>[e.px,e.site,e.code,e.qty,e.note]),1)+
+  box('w5',['Tỉnh','Trạm','Mã hàng','Tên hàng','SL','Phiếu'],ex.map(x=>[x.prov,x.site,x.code,x.name,x.qty,[...x.px].join(', ')]),0)}
+
+function renderHist(){$('#hBody').innerHTML=hist.map(r=>`<tr>${r.map((c,i)=>`<td${i===4||i===5?' class="n"':''}>${esc(i===5?fmt(num(c)):c)}</td>`).join('')}</tr>`).join('')||`<tr><td colspan="7" class="empty">—</td></tr>`}
+
+/* ---------- users ---------- */
+async function loadUsers(){if(!ONLINE||!isAdmin()){$('#uBody').innerHTML='';return}try{const j=await api('users');$('#uBody').innerHTML=j.users.map(u=>`<tr><td><b>${esc(u.username)}</b></td><td>${esc(u.name)}</td><td>${esc(u.role)}</td><td>${u.username===session.user.username?'':`<button class="btn ghost sm" data-del="${esc(u.username)}">${esc(t('del'))}</button>`}</td></tr>`).join('')}catch(e){toast(e.message,true)}}
+$('#uBody').onclick=async e=>{const b=e.target.closest('[data-del]');if(!b)return;if(b.dataset.c!=='1'){b.dataset.c='1';b.textContent='Xác nhận xoá?';return}try{await api('delUser',{username:b.dataset.del});loadUsers()}catch(err){toast(err.message,true)}};
+$('#uAdd').onclick=async()=>{try{await api('addUser',{username:$('#uU').value,name:$('#uN').value,password:$('#uP').value,role:$('#uR').value});$('#uMsg').textContent='✔';['#uU','#uN','#uP'].forEach(s=>$(s).value='');loadUsers()}catch(e){$('#uMsg').textContent='✖ '+e.message}};
+$('#pSave').onclick=async()=>{if(!ONLINE)return;try{await api('changePass',{old:$('#pOld').value,password:$('#pNew').value});$('#pMsg').textContent='✔';$('#pOld').value=$('#pNew').value=''}catch(e){$('#pMsg').textContent='✖ '+e.message}};
+
+/* ---------- start ---------- */
+const h0=(location.hash||'').slice(1);if(h0&&document.getElementById('p-'+h0))page=h0;
+applyLangBoot();
+function applyLangBoot(){$$('[data-i]').forEach(e=>e.textContent=t(e.dataset.i));$$('[data-ph]').forEach(e=>e.placeholder=t(e.dataset.ph));$$('.langs').forEach(b=>b.innerHTML=['vi','en','ht'].map(l=>`<button type="button" data-l="${l}" class="${l===lang?'on':''}">${l.toUpperCase()}</button>`).join(''))}
+if(!ONLINE){session=null;enter()}
+else if(session)api('me').then(j=>{session.user=j.user;store.set('session',session);enter()}).catch(()=>{$('#login').hidden=false});
+else $('#login').hidden=false;
+}
+
+</script>
+</body>
+</html>
