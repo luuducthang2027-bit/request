@@ -160,6 +160,7 @@ main{padding:clamp(14px,2.5vw,28px)}
  <div class="grid2">
   <div class="card drop" id="dPlan"><b data-i="fPlan">① File kế hoạch (Annex)</b><span class="mut" data-i="fPlanHint">Đọc sheet Sumary (trạm × vật tư) và sheet "kho new" (tồn NATCOM_NEW)</span><input type="file" id="fPlan" accept=".xlsx,.xls" data-admin><div id="sPlan" class="mut"></div></div>
   <div class="card drop" id="dExp"><b data-i="fExp">② File tổng xuất (Export_Summary)</b><span class="mut" data-i="fExpHint">Chọn được nhiều file, nhiều tháng; dòng trùng tự loại</span><input type="file" id="fExp" accept=".xls,.xlsx" multiple data-admin><div id="sExp" class="mut"></div><button class="btn ghost sm" data-admin id="clrExp" data-i="clrExp" style="justify-self:start">Xoá các file tổng xuất đã nạp</button></div>
+  <div class="card drop" id="dImp"><b data-i="fImp">②b File tổng nhập (Import_Summary)</b><span class="mut" data-i="fImpHint">Đối chiếu phần THU HỒI (cột Recall / REMOVE trong kế hoạch) với phiếu nhập kho từ trạm. Chọn được nhiều file.</span><input type="file" id="fImp" accept=".xls,.xlsx" multiple data-admin><div id="sImp" class="mut"></div><button class="btn ghost sm" data-admin id="clrImp" data-i="clrImp" style="justify-self:start">Xoá các file tổng nhập đã nạp</button></div>
  </div>
  <style>.stk{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:14px}.stk>div{border:1px solid var(--line);border-radius:12px;padding:14px;display:grid;gap:6px;background:var(--bg)}.stk>div.ok{border-color:var(--ok)}.stk b.k{font-size:15px}.stk .big{font-size:22px;font-weight:800;color:var(--or)}</style>
  <div class="card"><h3 data-i="fStock">③ Tồn kho NEW / ROT</h3><p class="mut" data-i="fStockHint" style="margin-top:-6px">Báo cáo "DETAIL STATISTIC MATERIAL IN WAREHOUSE". Tool tự nhận kho theo tiêu đề (NATCOM_NEW / NATCOM_ROTATIONAL1). Mỗi lần import, tồn kho được lưu ngay lên Google Sheet và thay thế bản cũ.</p>
@@ -168,7 +169,7 @@ main{padding:clamp(14px,2.5vw,28px)}
    <div id="stRot"><b class="k">NATCOM_ROTATIONAL1 (ROT)</b><span class="mut" id="stRotInfo">—</span><input type="file" id="fStRot" accept=".xls,.xlsx" data-admin></div>
   </div></div>
  <div class="card"><h3 data-i="matTitle">Vật tư trong kế hoạch</h3><p class="mut" data-i="matHint" style="margin-top:-6px">Nhóm có nhiều mã thay thế: chọn mã dùng để tạo YC. Khi đối chiếu, mọi mã trong nhóm đều được tính.</p>
-  <div class="scroll"><table id="tMat"><thead><tr><th>#</th><th data-i="hGroup">Nhóm vật tư</th><th data-i="hAlt">Mã thay thế (tồn)</th><th data-i="hUse">Mã tạo YC</th><th class="n" data-i="hPlanTot">Tổng KH</th><th data-i="hEnough">Đủ / thiếu hàng</th><th class="n" data-i="hStock">Tồn NEW</th><th class="n" data-i="hStockRot">Tồn ROT</th><th data-i="hSrc">Kho xuất YC</th></tr></thead><tbody></tbody></table></div></div>
+  <div class="scroll"><table id="tMat"><thead><tr><th>#</th><th data-i="hGroup">Nhóm vật tư</th><th data-i="hType">Loại</th><th data-i="hAlt">Mã thay thế (tồn)</th><th data-i="hUse">Mã tạo YC</th><th class="n" data-i="hPlanTot">Tổng KH</th><th data-i="hEnough">Đủ / thiếu hàng</th><th class="n" data-i="hStock">Tồn NEW</th><th class="n" data-i="hStockRot">Tồn ROT</th><th data-i="hSrc">Kho xuất YC</th></tr></thead><tbody></tbody></table></div></div>
  <div class="card"><h3 data-i="cfgTitle">Cấu hình mã kho / đơn vị</h3>
   <div class="row" style="margin-bottom:12px">
    <label><span data-i="cDumez">Mã kho tổng</span><br><input type="text" id="cDumez" style="width:150px"></label>
@@ -213,9 +214,11 @@ tr.det td{background:color-mix(in srgb,var(--or2) 45%,transparent);font-size:13p
 </style>
 <section id="p-ctl" hidden>
  <div class="chips" id="stChips"></div>
+ <div class="chips" id="rcChips"></div>
+ <div class="card tbl" id="recCard" hidden style="max-height:55vh"><h3 data-i="recTitle">Thu hồi theo chi nhánh</h3><p class="mut" style="margin-top:-6px">Hàng thu hồi từ trạm nhập về đâu: kho chi nhánh, nhập thẳng tổng kho Dumez hay kho Madeline; và phần chi nhánh đã chuyển tiếp về Dumez / Madeline.</p><table><thead><tr><th data-i="hProv">Tỉnh</th><th data-i="hGroup">Nhóm vật tư</th><th class="n" data-i="hRecPlan">KH thu hồi</th><th class="n" data-i="hRecIn">Nhập về kho CN</th><th class="n">Nhập thẳng Dumez</th><th class="n">Nhập thẳng Madeline</th><th class="n">Tổng đã thu</th><th class="n" data-i="hRecLeft">Còn phải thu</th><th class="n">CN → Dumez</th><th class="n">CN → Madeline</th><th data-i="hSt">Trạng thái</th></tr></thead><tbody id="recBody"></tbody></table></div>
  <div class="card"><div class="row"><label><span data-i="hProv">Tỉnh</span> <select id="cProv"></select></label><input type="text" id="cQ" data-ph="searchPx" placeholder="Tìm trạm / số phiếu…" style="width:200px"><button class="btn" id="cDown" data-i="dlCtl">Tải báo cáo kiểm soát (.xlsx)</button></div>
   <p class="mut" style="margin:10px 0 0" data-i="ctlHint">Bấm vào trạm để xem từng vật tư và số phiếu xuất.</p></div>
- <div class="card tbl"><table><thead><tr><th data-i="hProv">Tỉnh</th><th data-i="hSite">Trạm</th><th data-i="hSName">Tên</th><th data-i="hSt">Trạng thái</th><th class="n" data-i="stDu">Đủ</th><th class="n" data-i="stThieu">Thiếu</th><th class="n" data-i="stChua">Chưa xuất</th><th class="n" data-i="stThua">Thừa</th><th data-i="hPx">Phiếu xuất</th></tr></thead><tbody id="cBody"></tbody></table></div>
+ <div class="card tbl"><table><thead><tr><th data-i="hProv">Tỉnh</th><th data-i="hSite">Trạm</th><th data-i="hSName">Tên</th><th data-i="hSt">Trạng thái</th><th class="n" data-i="stDu">Đủ</th><th class="n" data-i="stThieu">Thiếu</th><th class="n" data-i="stChua">Chưa xuất</th><th class="n" data-i="stThua">Thừa</th><th data-i="hRec">Thu hồi</th><th data-i="hPx">Phiếu xuất / nhập</th></tr></thead><tbody id="cBody"></tbody></table></div>
 </section>
 
 <section id="p-warn" hidden><div id="warnBox"></div></section>
@@ -250,7 +253,7 @@ tr.det td{background:color-mix(in srgb,var(--or2) 45%,transparent);font-size:13p
 const API_URL='https://script.google.com/macros/s/AKfycbySa9F_BmKmTvSFggZc6aGOQ5c5oK0EAjziiOFu645wbG2XHye_mEpNAMKN5uudVgQ/exec';
 
 const PROVS=['ART','CEN','NOR','NOT','OUE1','OUE2','OUE3','SUD'];
-const DEF_CFG={dumez:'NATCOM_NEW',dumezName:'Stocks DUMEZ',rot:'NATCOM_ROTATIONAL1',rotName:'ROTATIONAL Stock of Natcom',cons:'{SITE}',dc:'',
+const DEF_CFG={madeName:'Madeline',dzName:"DUMEZ|Natcom Company|Head Office|KCS|LIQUIDATION|THANH L",recName:"Company' Reuse|ROTATIONAL|DUMEZ",dumez:'NATCOM_NEW',dumezName:'Stocks DUMEZ',rot:'NATCOM_ROTATIONAL1',rotName:'ROTATIONAL Stock of Natcom',cons:'{SITE}',dc:'',
  prov:{ART:{wh:'ART_NEW',grp:'SVG_ART',empD:'',empS:'',re:'ARTIBONITE'},
   CEN:{wh:'CEN_NEW',grp:'SVG_CEN',empD:'',empS:'',re:'CENTRE'},
   NOR:{wh:'NOR_NEW',grp:'SVG_NOR',empD:'',empS:'',re:'SUCCURSALE NORD \\\\'},
@@ -281,6 +284,14 @@ function parsePlan(wb){
  const mats=[];
  for(let c=m0;c<rows[nameRow].length;c++){const nm=S(rows[nameRow][c]);if(!nm||/^note/i.test(nm)||/^note/i.test(H[c]))break;
   mats.push({col:c,name:nm.replace(/^#\s*/,'').replace(/\s+/g,' '),codes:splitCodes(rows[codeRow][c])})}
+ // Nhóm thiếu mã hàng: tìm cùng tên ở sheet khác (vd "Detail materials") lấy mã ở dòng ngay dưới
+ const nk=s=>S(s).toLowerCase().replace(/^#\s*/,'').replace(/[^a-z0-9]/g,'').replace(/(\d)g+/g,'$1g');
+ mats.filter(m=>!m.codes.length).forEach(m=>{const key=nk(m.name);for(const n of wb.SheetNames){if(n===ws)continue;const r=XLSX.utils.sheet_to_json(wb.Sheets[n],{header:1,defval:'',raw:true});
+  for(let i=0;i<Math.min(r.length-1,12)&&!m.codes.length;i++)r[i].forEach((v,ci)=>{if(!m.codes.length&&S(v)&&nk(v)===key){const cs=splitCodes(r[i+1][ci]);if(cs.length)m.codes=cs}});if(m.codes.length)break}});
+ // Phần thu hồi: từ cột đầu tiên có chữ recall/remove (hoặc nằm dưới nhãn REMOVE) trở về sau
+ let remCol=-1;for(let i=h;i<nameRow;i++)rows[i].forEach((v,ci)=>{if(ci>=m0&&/^remove$/i.test(S(v))&&(remCol<0||ci<remCol))remCol=ci});
+ const fr=mats.findIndex(m=>/recall|remove|thu\s*h[ồo]i/i.test(m.name));
+ mats.forEach((m,j)=>{m.rec=(fr>=0&&j>=fr)||(remCol>=0&&m.col>=remCol)});
  const sites=[];
  for(let i=codeRow+1;i<rows.length;i++){const r=rows[i],code=S(r[cCode]).toUpperCase();if(!SITE_RE.test(code))continue;
   const q=mats.map(m=>Math.max(0,num(r[m.col])));
@@ -321,6 +332,22 @@ function parseExport(wb,fileName){
  return out;
 }
 // gộp nhiều file: dòng giống hệt nhau giữa các file chỉ tính một lần (trong 1 file vẫn giữ đủ)
+// Tổng nhập (Import_Summary): nhận cột theo tên, linh hoạt
+function parseImport(wb,fileName){
+ const r=XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]],{header:1,defval:'',raw:true});
+ const h=r.findIndex(x=>x.some(c=>/^import\s*code$|^importcode$|mã phiếu nhập/i.test(S(c))));
+ if(h<0)throw new Error(fileName+': không thấy cột "Import code" — không phải file tổng nhập?');
+ const H=r[h].map(c=>S(c).toLowerCase()),f=(...res)=>{for(const re of res){const i=H.findIndex(x=>re.test(x));if(i>=0)return i}return -1};
+ const ix={in:f(/^stock\s*in$/,/stock\s*in|kho nhập|^stock$/),date:f(/date/),px:f(/^import\s*code$|^importcode$/,/mã phiếu nhập/),yc:f(/request/),name:f(/equipment name/,/name/),code:f(/equipment code/,/^code$|mã hàng/),
+  qty:f(/quantity real/,/real.*quantity|thực nhập/,/^quantity$/,/quantity/),cons:f(/construction code/),from:f(/stock\s*(out|deliver)|group\s*deliver|deliver|sender|kho xuất/),note:f(/interpretation/,/diễn giải|note/),price:f(/price/)};
+ const out=[];
+ for(let i=h+1;i<r.length;i++){const x=r[i],px=S(x[ix.px]);if(!px)continue;
+  let d=ix.date>=0?x[ix.date]:'';if(typeof d==='number'){const t=XLSX.SSF.parse_date_code(d);d=t?`${String(t.d).padStart(2,'0')}/${String(t.m).padStart(2,'0')}/${t.y}`:d}
+  const g=k=>ix[k]>=0?x[ix[k]]:'';
+  out.push({out:S(g('in')),date:S(d),px,yc:S(g('yc')),name:S(g('name')),code:normCode(g('code')),qty:num(g('qty')),cons:S(g('cons')).toUpperCase(),rcv:S(g('from')),note:S(g('note')).replace(/\s+/g,' '),file:fileName,
+   sig:[px,g('code'),g('qty'),g('cons'),g('note'),d,g('price'),g('from')].map(S).join('|')})}
+ return out;
+}
 function mergeExports(lists){
  const best={},res=[];
  for(const L of lists){const seen={};
@@ -328,47 +355,59 @@ function mergeExports(lists){
   for(const k in seen)best[k]=Math.max(best[k]||0,seen[k])}
  return res;
 }
-function analyze(plan,exps,cfg){
- const codeGroup={};plan.mats.forEach((m,j)=>m.codes.forEach(c=>codeGroup[c]=j));
+function analyze(plan,exps,cfg,imps){
+ imps=imps||[];const isRec=j=>!!plan.mats[j].rec;
+ const grpAdd={},grpRec={};plan.mats.forEach((m,j)=>m.codes.forEach(c=>{(m.rec?grpRec:grpAdd)[c]=j}));
  const siteIdx={};plan.sites.forEach((s,i)=>siteIdx[s.code]=i);
  const planRe=new RegExp('\\b('+plan.sites.map(s=>s.code).join('|')+')','i');
- const dcKeys=S(cfg.dc).split(/[,;\s]+/).filter(Boolean);
- const provOfRcv=n=>{for(const p of PROVS){const re=cfg.prov[p]&&cfg.prov[p].re;if(!re)continue;try{if(new RegExp(re,'i').test(n))return p}catch(e){}}return ''};
- const dumezRe=(()=>{try{return new RegExp([cfg.dumezName,cfg.rotName].filter(Boolean).join('|')||'^$','i')}catch(e){return /^$/}})();
- const act=plan.sites.map(()=>plan.mats.map(()=>0));
- const slips=plan.sites.map(()=>plan.mats.map(()=>new Set()));
- const siteSlips=plan.sites.map(()=>new Set());
- const lines=[];const warns={outPlan:[],byNote:[],extraMat:{}};
- const dz={};PROVS.forEach(p=>dz[p]=plan.mats.map(()=>0));const dzLines=[];
+ const dcKeys=S(cfg.dc).split(/[,;\s]+/).filter(Boolean),hasDC=n=>!dcKeys.length||dcKeys.some(k=>n.includes(k));
+ const provOf=n=>{for(const p of PROVS){const re=cfg.prov[p]&&cfg.prov[p].re;if(!re)continue;try{if(new RegExp(re,'i').test(n))return p}catch(e){}}return ''};
+ const provOfAny=n=>{const p=provOf(n);if(p)return p;const m=S(n).toUpperCase().match(/\b(ART|CEN|NORD OUEST|NOR|NORD|NOT|SUD|OUE0?([123])|OUEST ?([123]))\b/);if(!m)return '';const k=m[1];if(/NORD OUEST|NOT/.test(k))return 'NOT';if(/NOR/.test(k))return 'NOR';const d=m[2]||m[3];return d?'OUE'+d:k};
+ const rx=s=>{try{return new RegExp(s||'^$','i')}catch(e){return /^$/}};
+ const dumezRe=rx([cfg.dumezName,cfg.rotName].filter(Boolean).join('|')),companyRe=rx(cfg.recName||"Company' Reuse|ROTATIONAL|DUMEZ");
+ const Z=()=>plan.mats.map(()=>0),act=plan.sites.map(Z),rcv=plan.sites.map(Z);
+ const mdRe=rx(cfg.madeName||'Madeline'),dzRe=rx(cfg.dzName||"DUMEZ|Natcom Company|Head Office|KCS|LIQUIDATION|THANH L");
+ const destOf=n=>mdRe.test(n)?'Madeline':dzRe.test(n)?'Dumez':(provOfAny(n)?'CN':'Khác');
+ const inBy={};PROVS.forEach(p=>inBy[p]={CN:Z(),Dumez:Z(),Madeline:Z(),'Khác':Z()});const rzBy={};PROVS.forEach(p=>rzBy[p]={Dumez:Z(),Madeline:Z()});
+ const slips=plan.sites.map(()=>plan.mats.map(()=>new Set())),siteSlips=plan.sites.map(()=>new Set()),siteIn=plan.sites.map(()=>new Set());
+ const lines=[],inLines=[];const warns={outPlan:[],byNote:[],extraMat:{},inOut:[]};
+ const dz={},rz={};PROVS.forEach(p=>{dz[p]=Z();rz[p]=Z()});const dzLines=[],rzLines=[];
+ const findSite=e=>{let m=e.cons.match(SITE_RE),site=m?m[0]:'',how='Mã CT';if(!(site in siteIdx)){const mm=e.note.match(planRe);if(mm){site=mm[1].toUpperCase();how='Diễn giải'}else site=''}return [site,how]};
  for(const e of exps){
-  const j=codeGroup[e.code];
-  // Dumez → chi nhánh
-  if(dumezRe.test(e.out)&&e.rcv){const p=provOfRcv(e.rcv);
-   if(p&&j!=null&&(!dcKeys.length||dcKeys.some(k=>e.note.includes(k)))){dz[p][j]+=e.qty;dzLines.push({...e,prov:p,mat:j})}continue}
-  if(e.rcv)continue; // chuyển kho khác, không phải xuất ra trạm
-  let m=e.cons.match(SITE_RE),site=m?m[0]:'',how='Mã CT';
-  if(!(site in siteIdx)){const mm=e.note.match(planRe);if(mm){site=mm[1].toUpperCase();how='Diễn giải'}else site=''}
-  if(!site){if(j!=null&&dcKeys.length&&dcKeys.some(k=>e.note.includes(k)))warns.outPlan.push(e);continue}
-  const i=siteIdx[site];siteSlips[i].add(e.px);
-  if(how==='Diễn giải')warns.byNote.push({...e,site});
+  const j=grpAdd[e.code],jr=grpRec[e.code];
+  if(dumezRe.test(e.out)&&e.rcv){const p=provOf(e.rcv);if(p&&j!=null&&hasDC(e.note)){dz[p][j]+=e.qty;dzLines.push({...e,prov:p,mat:j})}continue}
+  // hàng thu hồi chi nhánh chuyển về kho tổng
+  if(e.rcv&&jr!=null&&companyRe.test(e.rcv)&&!dumezRe.test(e.out)){const p=provOfAny(e.out);if(p&&hasDC(e.note)){const d=mdRe.test(e.rcv)?'Madeline':'Dumez';rz[p][jr]+=e.qty;rzBy[p][d][jr]+=e.qty;rzLines.push({...e,prov:p,mat:jr,dest:d})}continue}
+  if(e.rcv)continue;
+  const [site,how]=findSite(e);
+  if(!site){if(j!=null&&dcKeys.length&&hasDC(e.note))warns.outPlan.push(e);continue}
+  const i=siteIdx[site];siteSlips[i].add(e.px);if(how==='Diễn giải')warns.byNote.push({...e,site});
   if(j==null){const k=site+'|'+e.code;(warns.extraMat[k]=warns.extraMat[k]||{site,prov:plan.sites[i].prov,code:e.code,name:e.name,qty:0,px:new Set()});warns.extraMat[k].qty+=e.qty;warns.extraMat[k].px.add(e.px);continue}
   act[i][j]+=e.qty;slips[i][j].add(e.px);lines.push({...e,site,mat:j,how})}
- const st=(p,a)=>a===0&&p>0?'Chưa xuất':a<p?'Thiếu':a>p?'Thừa':'Đủ';
- const sites=plan.sites.map((s,i)=>{const items=plan.mats.map((m,j)=>({j,p:s.q[j],a:act[i][j],st:st(s.q[j],act[i][j]),px:[...slips[i][j]]})).filter(x=>x.p>0||x.a>0);
+ // Thu hồi từ trạm: phiếu nhập kho có mã công trình / diễn giải là trạm trong kế hoạch
+ for(const e of imps){const jr=grpRec[e.code];if(jr==null)continue;const [site,how]=findSite(e);
+  if(!site){if(dcKeys.length&&hasDC(e.note))warns.inOut.push(e);continue}
+  const i=siteIdx[site],d=destOf(e.out),p=plan.sites[i].prov;rcv[i][jr]+=e.qty;slips[i][jr].add(e.px);siteIn[i].add(e.px);if(inBy[p])inBy[p][d][jr]+=e.qty;inLines.push({...e,site,mat:jr,how,dest:d==='CN'?'CN '+(provOfAny(e.out)||p):d})}
+ const st=(p,a,r)=>r?(a===0&&p>0?'Chưa thu':a<p?'Thu thiếu':a>p?'Thu thừa':'Đã thu đủ'):(a===0&&p>0?'Chưa xuất':a<p?'Thiếu':a>p?'Thừa':'Đủ');
+ const sites=plan.sites.map((s,i)=>{
+  const all=plan.mats.map((m,j)=>{const r=isRec(j),a=r?rcv[i][j]:act[i][j];return {j,rec:r,p:s.q[j],a,st:st(s.q[j],a,r),px:[...slips[i][j]]}}).filter(x=>x.p>0||x.a>0);
+  const items=all.filter(x=>!x.rec),recItems=all.filter(x=>x.rec);
   const c={Đủ:0,Thiếu:0,'Chưa xuất':0,Thừa:0};items.forEach(x=>c[x.st]++);
   const any=items.some(x=>x.a>0);
-  const status=!any?'Chưa xuất':c.Thừa?'Có thừa':(c.Thiếu||c['Chưa xuất'])?'Đang thiếu':'Hoàn thành';
-  return {...s,idx:i,items,c,status,px:[...siteSlips[i]]}});
- const planProv={};PROVS.forEach(p=>planProv[p]=plan.mats.map(()=>0));
- plan.sites.forEach(s=>{if(!planProv[s.prov])planProv[s.prov]=plan.mats.map(()=>0);s.q.forEach((q,j)=>planProv[s.prov][j]+=q)});
- return {sites,lines,warns,dz,dzLines,planProv};
+  const status=!items.length?'Hoàn thành':!any?'Chưa xuất':c.Thừa?'Có thừa':(c.Thiếu||c['Chưa xuất'])?'Đang thiếu':'Hoàn thành';
+  const rc={'Đã thu đủ':0,'Thu thiếu':0,'Chưa thu':0,'Thu thừa':0};recItems.forEach(x=>rc[x.st]++);
+  const recStatus=!recItems.length?'':!recItems.some(x=>x.a>0)?'Chưa thu':rc['Thu thừa']?'Thu thừa':(rc['Thu thiếu']||rc['Chưa thu'])?'Thu thiếu':'Đã thu đủ';
+  return {...s,idx:i,items,recItems,all,c,rc,status,recStatus,px:[...siteSlips[i]],pxIn:[...siteIn[i]]}});
+ const planProv={};PROVS.forEach(p=>planProv[p]=Z());
+ plan.sites.forEach(s=>{if(!planProv[s.prov])planProv[s.prov]=Z();s.q.forEach((q,j)=>planProv[s.prov][j]+=q)});
+ return {sites,lines,inLines,warns,dz,dzLines,rz,rzLines,planProv,inBy,rzBy};
 }
 function consCode(cfg,s){return S(cfg.cons||'{SITE}').replace('{SITE}',s.code).replace('{NAME}',s.name)}
 function matCode(plan,j,choice){return choice[j]||plan.mats[j].codes[0]||''}
 function matName(plan,j,code,exNames){return plan.names[code]||exNames[code]||plan.mats[j].name}
 function buildDumezRows(plan,res,cfg,choice,mode,exNames,qOverride){
  const rows=[];
- for(const p of PROVS){if(!res.planProv[p])continue;plan.mats.forEach((m,j)=>{const pl=res.planProv[p][j];if(!pl&&!res.dz[p][j])return;
+ for(const p of PROVS){if(!res.planProv[p])continue;plan.mats.forEach((m,j)=>{if(m.rec)return;const pl=res.planProv[p][j];if(!pl&&!res.dz[p][j])return;
   const done=res.dz[p][j];const def=mode==='plan'?pl:Math.max(0,pl-done);const key=p+'|'+j;
   const q=qOverride&&key in qOverride?qOverride[key]:def;const code=matCode(plan,j,choice);
   rows.push({key,prov:p,j,code,name:matName(plan,j,code,exNames),plan:pl,done,q,wh:cfg.prov[p].wh,emp:cfg.prov[p].empD})})}
@@ -403,23 +442,33 @@ function xlsBook(aoa){const wb=XLSX.utils.book_new();const ws=XLSX.utils.aoa_to_
  ws['!cols']=[6,16,12,50,10,16,16,12,18,22].map(w=>({wch:w}));XLSX.utils.book_append_sheet(wb,ws,'Sheet1');return wb}
 function reportAoa(plan,res){
  const R={};
- const p1=[['Tỉnh','Số trạm','Hoàn thành','Đang thiếu','Chưa xuất','Có thừa','% trạm hoàn thành']];
- for(const p of PROVS){const L=res.sites.filter(s=>s.prov===p);if(!L.length)continue;const c=k=>L.filter(s=>s.status===k).length;p1.push([p,L.length,c('Hoàn thành'),c('Đang thiếu'),c('Chưa xuất'),c('Có thừa'),Math.round(c('Hoàn thành')/L.length*1000)/10])}
+ const p1=[['Tỉnh','Số trạm','Hoàn thành','Đang thiếu','Chưa xuất','Có thừa','% trạm hoàn thành','Thu hồi: đã đủ','Thu hồi: thiếu','Thu hồi: chưa thu']];
+ for(const p of PROVS){const L=res.sites.filter(s=>s.prov===p);if(!L.length)continue;const c=k=>L.filter(s=>s.status===k).length;const rc=k=>L.filter(s=>s.recStatus===k).length;p1.push([p,L.length,c('Hoàn thành'),c('Đang thiếu'),c('Chưa xuất'),c('Có thừa'),Math.round(c('Hoàn thành')/L.length*1000)/10,rc('Đã thu đủ'),rc('Thu thiếu')+rc('Thu thừa'),rc('Chưa thu')])}
  R['TongHop']=p1;
- const p2=[['Tỉnh','Trạm','Tên trạm','Trạng thái trạm','Nhóm vật tư','Mã hàng','Kế hoạch','Thực xuất','Chênh lệch','Kết quả','Số phiếu xuất']];
- for(const s of res.sites)for(const it of s.items)p2.push([s.prov,s.code,s.name,s.status,plan.mats[it.j].name,plan.mats[it.j].codes.join(' / '),it.p,it.a,it.a-it.p,it.st,it.px.join(', ')]);
+ const p2=[['Tỉnh','Trạm','Tên trạm','Loại','Trạng thái trạm','Nhóm vật tư','Mã hàng','Kế hoạch','Thực xuất / thực nhập','Chênh lệch','Kết quả','Số phiếu']];
+ for(const s of res.sites)for(const it of s.all)p2.push([s.prov,s.code,s.name,it.rec?'Thu hồi':'Lắp đặt',it.rec?s.recStatus:s.status,plan.mats[it.j].name,plan.mats[it.j].codes.join(' / '),it.p,it.a,it.a-it.p,it.st,it.px.join(', ')]);
  R['ChiTietTram']=p2;
  const p3=[['Tỉnh','Nhóm vật tư','Kế hoạch','Đã chuyển từ kho tổng','Chênh lệch','Kết quả']];
- for(const p of PROVS){if(!res.planProv[p])continue;plan.mats.forEach((m,j)=>{const pl=res.planProv[p][j],d=res.dz[p][j];if(!pl&&!d)return;p3.push([p,m.name,pl,d,d-pl,d===0&&pl>0?'Chưa chuyển':d<pl?'Thiếu':d>pl?'Thừa':'Đủ'])})}
+ for(const p of PROVS){if(!res.planProv[p])continue;plan.mats.forEach((m,j)=>{if(m.rec)return;const pl=res.planProv[p][j],d=res.dz[p][j];if(!pl&&!d)return;p3.push([p,m.name,pl,d,d-pl,d===0&&pl>0?'Chưa chuyển':d<pl?'Thiếu':d>pl?'Thừa':'Đủ'])})}
  R['Dumez_CN']=p3;
  const p4=[['Số phiếu','Số YC','Ngày','Kho xuất','Trạm','Khớp theo','Mã hàng','Tên hàng','SL thực xuất','Diễn giải']];
  for(const e of res.lines)p4.push([e.px,e.yc,e.date,e.out,e.site,e.how,e.code,e.name,e.qty,e.note]);
  for(const e of res.dzLines)p4.push([e.px,e.yc,e.date,e.out,'→ kho '+e.prov,'Kho nhận',e.code,e.name,e.qty,e.note]);
  R['PhieuXuat']=p4;
+ if(plan.mats.some(m=>m.rec)){
+  const p6=[['Tỉnh','Nhóm vật tư thu hồi','Mã hàng','KH thu hồi','Nhập về kho CN','Nhập thẳng Dumez','Nhập thẳng Madeline','Tổng đã thu từ trạm','Còn phải thu','CN chuyển về Dumez','CN chuyển về Madeline','Kết quả']];
+  for(const p of PROVS){if(!res.planProv[p])continue;plan.mats.forEach((m,j)=>{if(!m.rec)return;const pl=res.planProv[p][j],B=res.inBy[p],cn=B.CN[j]+B['Khác'][j],dz=B.Dumez[j],md=B.Madeline[j],a=cn+dz+md,z1=res.rzBy[p].Dumez[j],z2=res.rzBy[p].Madeline[j];if(!pl&&!a&&!z1&&!z2)return;
+   p6.push([p,m.name,m.codes.join(' / '),pl,cn,dz,md,a,Math.max(0,pl-a),z1,z2,a===0&&pl>0?'Chưa thu':a<pl?'Thu thiếu':a>pl?'Thu thừa':'Đã thu đủ'])})}
+  R['ThuHoi']=p6;
+  const p7=[['Số phiếu','Ngày','Nhập về','Kho nhập','Trạm / luồng','Khớp theo','Mã hàng','Tên hàng','SL','Diễn giải']];
+  for(const e of res.inLines)p7.push([e.px,e.date,e.dest,e.out,e.site,e.how,e.code,e.name,e.qty,e.note]);
+  for(const e of res.rzLines)p7.push([e.px,e.date,e.dest,e.rcv,'CN '+e.prov+' → '+e.dest,'Phiếu xuất',e.code,e.name,e.qty,e.note]);
+  R['PhieuNhap_ThuHoi']=p7}
  const p5=[['Loại cảnh báo','Tỉnh','Trạm/Mã CT','Số phiếu','Mã hàng','Tên hàng','SL','Diễn giải']];
  for(const e of res.warns.outPlan)p5.push(['Xuất theo QĐ nhưng trạm không có trong kế hoạch','',e.cons,e.px,e.code,e.name,e.qty,e.note]);
  for(const e of res.warns.byNote)p5.push(['Phiếu thiếu mã công trình — nhận trạm qua diễn giải','',e.site,e.px,e.code,e.name,e.qty,e.note]);
  for(const k in res.warns.extraMat){const x=res.warns.extraMat[k];p5.push(['Vật tư ngoài danh mục kế hoạch xuất cho trạm KH',x.prov,x.site,[...x.px].join(', '),x.code,x.name,x.qty,''])}
+ for(const e of res.warns.inOut)p5.push(['Phiếu nhập thu hồi theo QĐ nhưng trạm không có trong kế hoạch','',e.cons,e.px,e.code,e.name,e.qty,e.note]);
  R['CanhBao']=p5;
  return R;
 }
@@ -427,18 +476,20 @@ function controlBook(plan,res){const R=reportAoa(plan,res),wb=XLSX.utils.book_ne
 
 // Lưu gọn để đưa lên Google Sheet
 const EXF=['out','date','px','yc','code','qty','cons','rcv','note'];
-function packData(plan,exps,choice,meta){
+function packData(plan,exps,choice,meta,imps){imps=imps||[];
  const codes=new Set();plan.mats.forEach(m=>m.codes.forEach(c=>codes.add(c)));
  const siteSet=new Set(plan.sites.map(s=>s.code));
  const keep=exps.filter(e=>{const m=e.cons.match(SITE_RE);return codes.has(e.code)||(m&&siteSet.has(m[0]))||plan.sites.some(s=>e.note.includes(s.code))});
- const names={};keep.forEach(e=>{if(!names[e.code])names[e.code]=e.name});
+ const keepI=imps.filter(e=>codes.has(e.code));
+ const names={};keep.concat(keepI).forEach(e=>{if(!names[e.code])names[e.code]=e.name});
  const stock={},stockRot={},pn={};codes.forEach(c=>{if(plan.stock[c]!=null)stock[c]=plan.stock[c];if(plan.stockRot&&plan.stockRot[c]!=null)stockRot[c]=plan.stockRot[c];if(plan.names[c])pn[c]=plan.names[c]});
- return {v:1,meta,choice,plan:{sheet:plan.sheet,mats:plan.mats,sites:plan.sites.map(s=>[s.prov,s.pos,s.name,s.code,s.q]),stock,stockRot,stockInfo:plan.stockInfo||{},names:pn},names,exps:keep.map(e=>EXF.map(k=>e[k]))};
+ return {v:1,meta,choice,plan:{sheet:plan.sheet,mats:plan.mats,sites:plan.sites.map(s=>[s.prov,s.pos,s.name,s.code,s.q]),stock,stockRot,stockInfo:plan.stockInfo||{},names:pn},names,exps:keep.map(e=>EXF.map(k=>e[k])),imps:keepI.map(e=>EXF.map(k=>e[k]))};
 }
 function unpackData(d){
  const plan={stockRot:{},stockInfo:{},...d.plan,sites:d.plan.sites.map(a=>({prov:a[0],pos:a[1],name:a[2],code:a[3],q:a[4]}))};
  const exps=d.exps.map(a=>{const e={};EXF.forEach((k,i)=>e[k]=a[i]);e.name=d.names[e.code]||'';return e});
- return {plan,exps,choice:d.choice||{},meta:d.meta||{}};
+ const imps=(d.imps||[]).map(a=>{const e={};EXF.forEach((k,i)=>e[k]=a[i]);e.name=d.names[e.code]||'';return e});
+ return {plan,exps,imps,choice:d.choice||{},meta:d.meta||{}};
 }
 
 </script>
@@ -477,7 +528,8 @@ chPass:['Đổi mật khẩu','Change password','Chanje modpas'],oldPass:['Mật
 roleHint:['admin: nạp dữ liệu, cấu hình, quản lý tài khoản. user: xem, tải file YC và báo cáo.','admin: load data, settings, accounts. user: view and download requests and reports.','admin: tout; user: gade ak telechaje'],
 online:['Đã kết nối Google Sheet','Connected to Google Sheet','Konekte'],offline:['Chế độ offline (máy này)','Offline mode (this device)','Mòd offline'],
 w1:['Xuất ra trạm vượt kế hoạch','Site exports above plan','Twòp nan sit'],w2:['Kho tổng chuyển về CN vượt kế hoạch','Central → branch above plan','Twòp Dumez → branch'],w3:['Phiếu theo QĐ nhưng trạm không thuộc kế hoạch','Decision slips for sites outside this plan','Sit pa nan plan'],w4:['Phiếu thiếu mã công trình (nhận trạm qua diễn giải)','Slips missing construction code','Fich san kòd chantye'],w5:['Vật tư ngoài danh mục kế hoạch xuất cho trạm','Non-plan materials sent to plan sites','Materyèl pa nan plan'],w6:['Tồn kho tổng không đủ cho YC Dumez','Central stock below request','Stòk pa ase'],
-fStock:['③ Tồn kho NEW / ROT','③ NEW / ROT stock','③ Stòk NEW / ROT'],fStockHint:['Báo cáo "DETAIL STATISTIC MATERIAL IN WAREHOUSE". Tool tự nhận kho theo tiêu đề (NATCOM_NEW / NATCOM_ROTATIONAL1). Mỗi lần import, tồn kho được lưu ngay lên Google Sheet và thay thế bản cũ.','"DETAIL STATISTIC MATERIAL IN WAREHOUSE" report. Warehouse detected from the title. Each import is saved to Google Sheet immediately, replacing the previous one.','Rapò stòk; chak enpò ranplase ansyen an sou Google Sheet.'],hEnough:['Đủ / thiếu hàng','Stock vs plan','Ase / manke'],enough:['Đủ hàng','Enough','Ase'],lack:['Thiếu','Short','Manke'],hStockRot:['Tồn ROT','ROT stock','Stòk ROT'],hSrc:['Kho xuất YC','Request source','Sous'],cRot:['Mã kho ROT','ROT warehouse code','Kòd ROT'],cRotName:['Tên kho ROT trong tổng xuất (regex)','ROT name in export (regex)','Non ROT'],srcAuto:['Tự động: NEW trước, thiếu lấy ROT','Auto: NEW first, then ROT','Oto: NEW anvan, apre ROT'],srcNew:['Chỉ NEW','NEW only','NEW sèlman'],srcRot:['Chỉ ROT','ROT only','ROT sèlman'],incShort:['Đưa cả phần thiếu tồn vào file','Include quantities above stock','Mete kantite ki manke'],
+fStock:['③ Tồn kho NEW / ROT','③ NEW / ROT stock','③ Stòk NEW / ROT'],fStockHint:['Báo cáo "DETAIL STATISTIC MATERIAL IN WAREHOUSE". Tool tự nhận kho theo tiêu đề (NATCOM_NEW / NATCOM_ROTATIONAL1). Mỗi lần import, tồn kho được lưu ngay lên Google Sheet và thay thế bản cũ.','"DETAIL STATISTIC MATERIAL IN WAREHOUSE" report. Warehouse detected from the title. Each import is saved to Google Sheet immediately, replacing the previous one.','Rapò stòk; chak enpò ranplase ansyen an sou Google Sheet.'],fImp:['②b File tổng nhập (Import_Summary)','②b Goods received (Import_Summary)','②b Machandiz ki antre'],fImpHint:['Đối chiếu phần THU HỒI (cột Recall / REMOVE trong kế hoạch) với phiếu nhập kho từ trạm. Chọn được nhiều file.','Checks the RECALL part of the plan against goods-received slips from sites. Several files allowed.','Konpare rekiperasyon ak fich antre.'],clrImp:['Xoá các file tổng nhập đã nạp','Clear loaded import files','Efase fichye yo'],tAdd:['Lắp đặt','Install','Enstalasyon'],tRec:['Thu hồi','Recall','Rekiperasyon'],recTitle:['Thu hồi theo chi nhánh','Recall by branch','Rekiperasyon pa branch'],hRecPlan:['KH thu hồi','Recall plan','Plan'],hRecIn:['Đã nhập kho CN','Received at branch','Resevwa'],hRecLeft:['Còn phải thu','Remaining','Rès'],hRecDz:['Đã chuyển kho tổng','Sent to central','Voye santral'],hRec:['Thu hồi','Recall','Rekiperasyon'],rcAll:['Thu hồi: tất cả','Recall: all','Rekiperasyon: tout'],kRec:['Trạm đã thu hồi đủ','Sites fully recalled','Sit fini'],w7:['Thu hồi vượt kế hoạch','Recall above plan','Twòp rekiperasyon'],w8:['Phiếu nhập thu hồi theo QĐ nhưng trạm không thuộc kế hoạch','Recall slips for sites outside the plan','Fich pa nan plan'],
+hEnough:['Đủ / thiếu hàng','Stock vs plan','Ase / manke'],enough:['Đủ hàng','Enough','Ase'],lack:['Thiếu','Short','Manke'],hStockRot:['Tồn ROT','ROT stock','Stòk ROT'],hSrc:['Kho xuất YC','Request source','Sous'],cRot:['Mã kho ROT','ROT warehouse code','Kòd ROT'],cRotName:['Tên kho ROT trong tổng xuất (regex)','ROT name in export (regex)','Non ROT'],srcAuto:['Tự động: NEW trước, thiếu lấy ROT','Auto: NEW first, then ROT','Oto: NEW anvan, apre ROT'],srcNew:['Chỉ NEW','NEW only','NEW sèlman'],srcRot:['Chỉ ROT','ROT only','ROT sèlman'],incShort:['Đưa cả phần thiếu tồn vào file','Include quantities above stock','Mete kantite ki manke'],
 saved:['Đã lưu lên Google Sheet','Saved to Google Sheet','Sove'],dataAt:['Dữ liệu cập nhật','Data updated','Done mete ajou'],
 };
 let lang=store.get('lang','vi');const LI={vi:0,en:1,ht:2};
@@ -494,7 +546,7 @@ async function api(action,body={}){
  const j=await r.json();if(!j.ok){if(j.error==='AUTH'){doLogout(true);throw new Error('Phiên đăng nhập hết hạn')}throw new Error(j.error||'Lỗi')}return j}
 
 /* ---------- state ---------- */
-let stk={new:null,rot:null};
+let stk={new:null,rot:null};let imps=[],impLists=[],impFiles=[],rcFilter='';
 let session=store.get('session',null),cfg=null,plan=null,exps=[],expLists=[],expFiles=[],choice={},meta={},res=null,exNames={},dOver={},hist=[],page='dash',stFilter='',open=new Set();
 const isAdmin=()=>!ONLINE||(session&&session.user.role==='admin');
 function initCfg(c){cfg=JSON.parse(JSON.stringify(DEF_CFG));if(c&&c.prov){Object.assign(cfg,c);cfg.prov={};for(const p of PROVS)cfg.prov[p]={...DEF_CFG.prov[p],...(c.prov[p]||{})}}}
@@ -515,10 +567,10 @@ async function enter(){
  const c=$('#conn');c.classList.toggle('off',!ONLINE);c.lastChild.textContent=ONLINE?t('online'):t('offline');
  if(ONLINE){busy('Đang tải dữ liệu từ Google Sheet…');
   try{const j=await api('load');initCfg(j.config&&j.config.cfg);hist=j.history||[];
-   if(j.data){const u=unpackData(j.data);plan=u.plan;exps=u.exps;choice=u.choice;meta=u.meta;exNames={};exps.forEach(x=>{if(!exNames[x.code])exNames[x.code]=x.name})}
+   if(j.data){const u=unpackData(j.data);plan=u.plan;exps=u.exps;imps=u.imps;choice=u.choice;meta=u.meta;exNames={};exps.forEach(x=>{if(!exNames[x.code])exNames[x.code]=x.name})}
    if(j.stock){stk.new=rowsToStk(j.stock.new);stk.rot=rowsToStk(j.stock.rot)}applyStock()}
   catch(err){toast(err.message,true)}finally{busy()}}
- else{initCfg(store.get('cfg',null));const d=store.get('data',null);if(d){const u=unpackData(d);plan=u.plan;exps=u.exps;choice=u.choice;meta=u.meta;exps.forEach(x=>{if(!exNames[x.code])exNames[x.code]=x.name})}hist=store.get('hist',[]);stk=store.get('stk',{new:null,rot:null});applyStock()}
+ else{initCfg(store.get('cfg',null));const d=store.get('data',null);if(d){const u=unpackData(d);plan=u.plan;exps=u.exps;imps=u.imps;choice=u.choice;meta=u.meta;exps.forEach(x=>{if(!exNames[x.code])exNames[x.code]=x.name})}hist=store.get('hist',[]);stk=store.get('stk',{new:null,rot:null});applyStock()}
  renderCfg();recalc();applyLang();go(page)}
 
 /* ---------- navigation ---------- */
@@ -537,7 +589,7 @@ function scheduleSave(){if(!isAdmin()||!plan)return;clearTimeout(saveT);saveT=se
 async function doSave(auto){if(!plan){if(!auto)toast('Chưa có file kế hoạch',true);return}
  if(saving){again=true;return}saving=true;
  const now=new Date();meta.savedAt=`${String(now.getDate()).padStart(2,'0')}/${String(now.getMonth()+1).padStart(2,'0')}/${now.getFullYear()} ${String(now.getHours()).padStart(2,'0')}:${String(now.getMinutes()).padStart(2,'0')}`;meta.by=session?session.user.username:'offline';
- const data=packData(plan,exps,choice,meta);
+ const data=packData(plan,exps,choice,meta,imps);
  try{if(!ONLINE){store.set('data',data);store.set('cfg',cfg);$('#saveMsg').textContent='✔ Đã lưu trên máy này (offline)'}
   else{$('#saveMsg').textContent='☁ Đang lưu lên Google Sheet…';await api('saveConfig',{config:{cfg}});await api('saveData',{data,report:reportAoa(plan,res)});$('#saveMsg').textContent='✔ '+t('saved')+' · '+meta.savedAt+(auto?' (tự động)':'');if(!auto)toast(t('saved'))}
   cfgDirty=false;setTitle()}
@@ -547,6 +599,7 @@ document.addEventListener('change',e=>{const x=e.target;
  if(x.dataset.p&&x.dataset.k){cfg.prov[x.dataset.p][x.dataset.k]=x.value.trim();cfgChanged()}
  else if(['cDumez','cDumezName','cCons','cDC','cRot','cRotName'].includes(x.id)){cfg[{cDumez:'dumez',cDumezName:'dumezName',cCons:'cons',cDC:'dc',cRot:'rot',cRotName:'rotName'}[x.id]]=x.value.trim();cfgChanged()}
  else if(x.dataset.mat!=null){choice[x.dataset.mat]=x.value;cfgChanged()}
+ else if(x.dataset.rec!=null){plan.mats[+x.dataset.rec].rec=x.value==='1';cfgChanged()}
  else if(x.dataset.src!=null){cfg.src=cfg.src||{};cfg.src[x.dataset.src]=x.value;cfgChanged()}
  else if(x.dataset.dk){dOver[x.dataset.dk]=Math.max(0,num(x.value));renderDumez()}
  else if(x.id==='dShort'){cfg.incShort=x.checked;renderDumez()}else if(x.id==='dMode'){dOver={};renderDumez()}else if(x.id==='dProv')renderDumez();
@@ -564,6 +617,11 @@ $('#fExp').onchange=async e=>{const fs=[...e.target.files];if(!fs.length)return;
  for(const f of fs){busy('Đang đọc '+f.name+'…');try{const L=parseExport(await readWb(f),f.name);expLists.push(L);expFiles.push(f.name);msgs.push(`✔ ${esc(f.name)}: ${L.length} dòng`)}catch(err){msgs.push('✖ '+esc(err.message))}}
  busy();exps=mergeExports(expLists);meta.expFiles=expFiles.slice();exNames={};exps.forEach(x=>{if(!exNames[x.code])exNames[x.code]=x.name});
  $('#sExp').innerHTML=msgs.join('<br>')+`<br>→ <b>${exps.length}</b> dòng (đã loại trùng) từ ${expFiles.length} file`;$('#dExp').classList.add('ok');e.target.value='';cfgChanged()};
+$('#fImp').onchange=async e=>{const fs=[...e.target.files];if(!fs.length)return;const msgs=[];
+ for(const f of fs){busy('Đang đọc '+f.name+'…');try{const L=parseImport(await readWb(f),f.name);impLists.push(L);impFiles.push(f.name);msgs.push(`✔ ${esc(f.name)}: ${L.length} dòng`)}catch(err){msgs.push('✖ '+esc(err.message))}}
+ busy();imps=mergeExports(impLists);meta.impFiles=impFiles.slice();imps.forEach(x=>{if(!exNames[x.code])exNames[x.code]=x.name});
+ $('#sImp').innerHTML=msgs.join('<br>')+`<br>→ <b>${imps.length}</b> dòng (đã loại trùng) từ ${impFiles.length} file`;$('#dImp').classList.add('ok');e.target.value='';cfgChanged()};
+$('#clrImp').onclick=()=>{impLists=[];impFiles=[];imps=[];meta.impFiles=[];$('#sImp').textContent='';$('#dImp').classList.remove('ok');cfgChanged()};
 $('#clrExp').onclick=()=>{expLists=[];expFiles=[];exps=[];meta.expFiles=[];$('#sExp').textContent='';$('#dExp').classList.remove('ok');cfgChanged()};
 
 function applyStock(){if(!plan)return;
@@ -590,7 +648,7 @@ const rowsToStk=o=>{if(!o||!o.rows||!o.rows.length)return null;const stock={},na
 $('#saveSheet').onclick=()=>{clearTimeout(saveT);doSave(false)};
 /* ---------- analysis & render ---------- */
 function provOpts(sel){const v=sel.value;sel.innerHTML=`<option value="">${t('all')}</option>`+PROVS.map(p=>`<option ${p===v?'selected':''}>${p}</option>`).join('')}
-function recalc(){res=plan&&cfg?analyze(plan,exps,cfg):null;renderAll()}
+function recalc(){res=plan&&cfg?analyze(plan,exps,cfg,imps):null;renderAll()}
 function renderAll(){if(!cfg)return;['#dProv','#sProv','#cProv'].forEach(s=>provOpts($(s)));renderMats();renderDash();renderDumez();renderSite();renderCtl();renderWarn();renderHist()}
 const COL={'Hoàn thành':'var(--ok)','Đang thiếu':'var(--warn)','Chưa xuất':'var(--bad)','Có thừa':'var(--info)'};
 const STK={'Hoàn thành':'stHT','Đang thiếu':'stDT','Chưa xuất':'stCX','Có thừa':'stCT','Đủ':'stDu','Thiếu':'stThieu','Thừa':'stThua'};
@@ -602,14 +660,14 @@ function enough(j,tot){const c=choice[j],m=(cfg.src||{})[j]||'auto',N=plan.stock
  const dz=res?PROVS.reduce((a,p)=>a+(res.dz[p]?res.dz[p][j]:0),0):0,need=Math.max(0,tot-dz),have=m==='new'?N:m==='rot'?R:N+R;
  if(!need)return `<span class="tag s-ok">✔ ${esc(t('enough'))}</span>`;
  return have>=need?`<span class="tag s-ok" title="Cần ${fmt(need)} · có ${fmt(have)}">✔ ${esc(t('enough'))}</span>`:`<span class="tag s-chua" title="Cần ${fmt(need)} · có ${fmt(have)}">✖ ${esc(t('lack'))} ${fmt(need-have)}</span><div class="mut" style="font-size:12px">cần ${fmt(need)} · có ${fmt(have)}</div>`}
-function renderMats(){renderStockInfo();if(!plan){$('#tMat tbody').innerHTML='';return}const tot=plan.mats.map((m,j)=>plan.sites.reduce((a,s)=>a+s.q[j],0)),R=plan.stockRot||{},src=cfg.src||{};
- $('#tMat tbody').innerHTML=plan.mats.map((m,j)=>`<tr><td>${j+1}</td><td>${esc(m.name)}</td><td>${m.codes.map(c=>`${esc(c)} <span class="mut">(N ${fmt(plan.stock[c]||0)} · R ${fmt(R[c]||0)})</span>`).join('<br>')}</td><td>${m.codes.length>1?`<select data-mat="${j}" ${isAdmin()?'':'disabled'}>${m.codes.map(c=>`<option ${c===choice[j]?'selected':''}>${esc(c)}</option>`).join('')}</select>`:esc(m.codes[0]||'')}</td><td class="n">${fmt(tot[j])}</td><td>${enough(j,tot[j])}</td><td class="n">${fmt(plan.stock[choice[j]]||0)}</td><td class="n">${fmt(R[choice[j]]||0)}</td><td><select data-src="${j}">${[['auto','srcAuto'],['new','srcNew'],['rot','srcRot']].map(([v,k])=>`<option value="${v}" ${(src[j]||'auto')===v?'selected':''}>${esc(t(k))}</option>`).join('')}</select></td></tr>`).join('')}
+function renderMats(){renderStockInfo();if(meta&&meta.impFiles&&meta.impFiles.length&&!impFiles.length)$('#sImp').textContent=`Đang dùng ${imps.length} dòng nhập từ: ${meta.impFiles.join(', ')}`;if(meta&&meta.expFiles&&meta.expFiles.length&&!expFiles.length)$('#sExp').textContent=`Đang dùng ${exps.length} dòng xuất từ: ${meta.expFiles.join(', ')}`;if(!plan){$('#tMat tbody').innerHTML='';return}const tot=plan.mats.map((m,j)=>plan.sites.reduce((a,s)=>a+s.q[j],0)),R=plan.stockRot||{},src=cfg.src||{};
+ $('#tMat tbody').innerHTML=plan.mats.map((m,j)=>`<tr${m.rec?' style="background:color-mix(in srgb,var(--info) 7%,transparent)"':''}><td>${j+1}</td><td>${esc(m.name)}</td><td><select data-rec="${j}" ${isAdmin()?'':'disabled'}><option value="0" ${m.rec?'':'selected'}>${esc(t('tAdd'))}</option><option value="1" ${m.rec?'selected':''}>${esc(t('tRec'))}</option></select></td><td>${m.codes.map(c=>`${esc(c)} <span class="mut">(N ${fmt(plan.stock[c]||0)} · R ${fmt(R[c]||0)})</span>`).join('<br>')}</td><td>${m.codes.length>1?`<select data-mat="${j}" ${isAdmin()?'':'disabled'}>${m.codes.map(c=>`<option ${c===choice[j]?'selected':''}>${esc(c)}</option>`).join('')}</select>`:esc(m.codes[0]||'')}</td><td class="n">${fmt(tot[j])}</td><td>${m.rec?'<span class="mut">— thu hồi</span>':enough(j,tot[j])}</td><td class="n">${fmt(plan.stock[choice[j]]||0)}</td><td class="n">${fmt(R[choice[j]]||0)}</td><td>${m.rec?'':`<select data-src="${j}" ${isAdmin()?'':'disabled'}>${[['auto','srcAuto'],['new','srcNew'],['rot','srcRot']].map(([v,k])=>`<option value="${v}" ${(src[j]||'auto')===v?'selected':''}>${esc(t(k))}</option>`).join('')}</select>`}</td></tr>`).join('')}
 
 function renderDash(){const has=!!res;$('#noData').hidden=has;$('#dashBody').hidden=!has;if(!has)return;
  const S0=res.sites,c=k=>S0.filter(s=>s.status===k).length;
  let lp=0,la=0,ok=0,tl=0;S0.forEach(s=>s.items.forEach(it=>{lp+=it.p;la+=Math.min(it.a,it.p);tl++;if(it.st==='Đủ')ok++}));
  $('#kpis').innerHTML=[['','kTotal',S0.length,`${tl} ${t('hLines').toLowerCase()}`],['Hoàn thành','stHT',c('Hoàn thành'),''],['Đang thiếu','stDT',c('Đang thiếu'),''],['Chưa xuất','stCX',c('Chưa xuất'),''],['Có thừa','stCT',c('Có thừa'),''],['%','kPct',(lp?Math.round(la/lp*1000)/10:0)+'%',`${ok}/${tl} ${t('kLines')}`]]
-  .map(([k,l,v,s])=>`<div class="kpi" data-k="${k}" style="--c:${COL[k]||'var(--or)'}"><span>${esc(t(l))}</span><b>${esc(v)}</b><small>${esc(s)}</small></div>`).join('');
+  .concat(plan.mats.some(m=>m.rec)?[['rec','kRec',S0.filter(s=>s.recStatus==='Đã thu đủ').length+'/'+S0.filter(s=>s.recStatus).length,(()=>{let p=0,a=0;S0.forEach(s=>s.recItems.forEach(it=>{p+=it.p;a+=Math.min(it.a,it.p)}));return (p?Math.round(a/p*1000)/10:0)+'% '+t('hRecPlan').toLowerCase()})()]]:[]).map(([k,l,v,s])=>`<div class="kpi" data-k="${k}" style="--c:${COL[k]||'var(--or)'}"><span>${esc(t(l))}</span><b>${esc(v)}</b><small>${esc(s)}</small></div>`).join('');
  // donut
  const parts=['Hoàn thành','Đang thiếu','Có thừa','Chưa xuất'].map(k=>[k,c(k)]),tot=S0.length||1;let a0=-Math.PI/2,svg='';
  for(const [k,v] of parts){if(!v)continue;const a1=a0+v/tot*Math.PI*2,big=a1-a0>Math.PI?1:0,R=88,r=56,p=(a,rr)=>`${100+rr*Math.cos(a)} ${100+rr*Math.sin(a)}`;
@@ -618,10 +676,10 @@ function renderDash(){const has=!!res;$('#noData').hidden=has;$('#dashBody').hid
  $('#leg').innerHTML=parts.map(([k,v])=>`<div><i style="background:${COL[k]}"></i>${esc(t(STK[k]))}: <b>${v}</b> <span class="mut">(${Math.round(v/tot*100)}%)</span></div>`).join('');
  $('#provBars').innerHTML=PROVS.map(p=>{const L=S0.filter(s=>s.prov===p);if(!L.length)return'';let pp=0,aa=0;L.forEach(s=>s.items.forEach(it=>{pp+=it.p;aa+=Math.min(it.a,it.p)}));const n=k=>L.filter(s=>s.status===k).length,w=k=>n(k)/L.length*100;
   return `<div class="pb"><b>${p}</b><div><div class="bar" title="${L.length} trạm"><i style="width:${w('Hoàn thành')}%;background:var(--ok)"></i><i style="width:${w('Có thừa')}%;background:var(--info)"></i><i style="width:${w('Đang thiếu')}%;background:var(--warn)"></i></div><span class="mut">${L.length} ${esc(t('hSite').toLowerCase())} · ${n('Hoàn thành')} ${esc(t('stHT').toLowerCase())} · ${n('Chưa xuất')} ${esc(t('stCX').toLowerCase())}</span></div><span class="n" style="text-align:right;font-weight:700">${pp?Math.round(aa/pp*100):0}%</span></div>`}).join('');
- $('#matBars').innerHTML=plan.mats.map((m,j)=>{let pp=0,aa=0,dz=0;res.sites.forEach(s=>{pp+=s.q[j];const it=s.items.find(x=>x.j===j);if(it)aa+=it.a});PROVS.forEach(p=>dz+=res.dz[p][j]);if(!pp)return'';
-  const w=x=>Math.min(100,x/pp*100);return `<div class="mrow"><span>${esc(m.name)}</span><div class="mbar"><i style="width:${w(dz)}%;background:color-mix(in srgb,var(--or) 30%,transparent)"></i><i style="width:${w(aa)}%;background:var(--or)"></i></div><span class="n">${fmt(aa)} / ${fmt(pp)}</span></div>`}).join('');
+ $('#matBars').innerHTML=plan.mats.map((m,j)=>{let pp=0,aa=0,dz=0;res.sites.forEach(s=>{pp+=s.q[j];const it=s.all.find(x=>x.j===j);if(it)aa+=it.a});PROVS.forEach(p=>dz+=(m.rec?res.rz:res.dz)[p][j]);if(!pp)return'';
+  const w=x=>Math.min(100,x/pp*100);return `<div class="mrow"><span>${m.rec?'<span class="tag s-thua">'+esc(t('tRec'))+'</span> ':''}${esc(m.name)}</span><div class="mbar"><i style="width:${w(dz)}%;background:color-mix(in srgb,var(--or) 30%,transparent)"></i><i style="width:${w(aa)}%;background:var(--or)"></i></div><span class="n">${fmt(aa)} / ${fmt(pp)}</span></div>`}).join('');
 }
-$('#kpis').onclick=e=>{const k=e.target.closest('.kpi');if(!k||k.dataset.k==='%')return;stFilter=k.dataset.k;go('ctl');renderCtl()};
+$('#kpis').onclick=e=>{const k=e.target.closest('.kpi');if(!k||k.dataset.k==='%')return;if(k.dataset.k==='rec'){stFilter='';rcFilter='';go('ctl');renderCtl();return}stFilter=k.dataset.k;go('ctl');renderCtl()};
 
 let dRows=[];
 function renderDumez(){if(!res){$('#dBody').innerHTML='';return}dRows=splitDumez(buildDumezRows(plan,res,cfg,choice,$('#dMode').value,exNames,dOver),plan,cfg.src||{});
@@ -645,12 +703,19 @@ $('#sQ').oninput=renderSite;
 $('#sDown').onclick=()=>{if(!res)return;const pv=$('#sProv').value;dl(aoaSite(sRows.filter(r=>!pv||r.prov===pv)),`YC_Xuat_Ra_Tram_${pv||'TatCa'}_${stamp()}.xls`,'CN→Trạm',pv)};
 $('#sDownEach').onclick=()=>{if(!res)return;let k=0;PROVS.forEach(p=>{const a=aoaSite(sRows.filter(r=>r.prov===p));if(a.length<2)return;setTimeout(()=>dl(a,`YC_Xuat_Ra_Tram_${p}_${stamp()}.xls`,'CN→Trạm',p),500*k++)})};
 
-function renderCtl(){if(!res){$('#cBody').innerHTML='';$('#stChips').innerHTML='';return}
- const S0=res.sites;$('#stChips').innerHTML=[['','all',S0.length],...['Hoàn thành','Đang thiếu','Chưa xuất','Có thừa'].map(k=>[k,STK[k],S0.filter(s=>s.status===k).length])].map(([k,l,n])=>`<button class="chip ${k===stFilter?'on':''}" data-k="${k}">${esc(t(l))} · ${n}</button>`).join('');
+const RCLS={'Đã thu đủ':'s-ok','Thu thiếu':'s-thieu','Chưa thu':'s-chua','Thu thừa':'s-thua'};
+const rtag=s=>s?`<span class="tag ${RCLS[s]||'s-chua'}">${esc(s)}</span>`:'<span class="mut">—</span>';
+function renderCtl(){if(!res){$('#cBody').innerHTML='';$('#stChips').innerHTML='';$('#rcChips').innerHTML='';$('#recCard').hidden=true;return}
+ const S0=res.sites,hasRec=plan.mats.some(m=>m.rec);
+ $('#stChips').innerHTML=[['','all',S0.length],...['Hoàn thành','Đang thiếu','Chưa xuất','Có thừa'].map(k=>[k,STK[k],S0.filter(s=>s.status===k).length])].map(([k,l,n])=>`<button class="chip ${k===stFilter?'on':''}" data-k="${k}">${esc(t(l))} · ${n}</button>`).join('');
+ $('#rcChips').innerHTML=hasRec?[['','rcAll',S0.filter(s=>s.recStatus).length],...['Đã thu đủ','Thu thiếu','Chưa thu','Thu thừa'].map(k=>[k,k,S0.filter(s=>s.recStatus===k).length])].map(([k,l,n])=>`<button class="chip ${k===rcFilter?'on':''}" data-r="${k}" style="border-style:dashed">${esc(T[l]?t(l):'↩ '+l)} · ${n}</button>`).join(''):'';
+ $('#recCard').hidden=!hasRec;
+ if(hasRec){const R=reportAoa(plan,res).ThuHoi||[];$('#recBody').innerHTML=R.slice(1).map(r=>`<tr><td><b>${esc(r[0])}</b></td><td>${esc(r[1])}</td><td class="n">${fmt(r[3])}</td><td class="n">${fmt(r[4])}</td><td class="n">${fmt(r[5])}</td><td class="n">${fmt(r[6])}</td><td class="n"><b>${fmt(r[7])}</b></td><td class="n">${fmt(r[8])}</td><td class="n">${fmt(r[9])}</td><td class="n">${fmt(r[10])}</td><td>${rtag(r[11])}</td></tr>`).join('')}
  const pv=$('#cProv').value,q=$('#cQ').value.trim().toUpperCase();
- const L=S0.filter(s=>(!pv||s.prov===pv)&&(!stFilter||s.status===stFilter)&&(!q||s.code.includes(q)||s.name.toUpperCase().includes(q)||s.px.some(x=>x.toUpperCase().includes(q))));
- $('#cBody').innerHTML=L.map(s=>{let h=`<tr class="site" data-i="${s.idx}"><td>${s.prov}</td><td><b>${esc(s.code)}</b></td><td>${esc(s.name)}</td><td>${tag(s.status)}</td><td class="n">${s.c['Đủ']}</td><td class="n">${s.c['Thiếu']}</td><td class="n">${s.c['Chưa xuất']}</td><td class="n">${s.c['Thừa']}</td><td class="mut">${esc(s.px.join(', '))}</td></tr>`;
-  if(open.has(s.idx))h+=s.items.map(it=>`<tr class="det"><td></td><td colspan="2">${esc(plan.mats[it.j].name)}</td><td>${tag(it.st)}</td><td class="n">KH ${fmt(it.p)}</td><td class="n">↗ ${fmt(it.a)}</td><td class="n" colspan="2">${it.a-it.p>0?'+':''}${fmt(it.a-it.p)}</td><td class="mut">${esc(it.px.join(', '))}</td></tr>`).join('');return h}).join('')||`<tr><td colspan="9" class="empty">—</td></tr>`}
+ const L=S0.filter(s=>(!pv||s.prov===pv)&&(!stFilter||s.status===stFilter)&&(!rcFilter||s.recStatus===rcFilter)&&(!q||s.code.includes(q)||s.name.toUpperCase().includes(q)||s.px.concat(s.pxIn).some(x=>x.toUpperCase().includes(q))));
+ $('#cBody').innerHTML=L.map(s=>{let h=`<tr class="site" data-i="${s.idx}"><td>${s.prov}</td><td><b>${esc(s.code)}</b></td><td>${esc(s.name)}</td><td>${tag(s.status)}</td><td class="n">${s.c['Đủ']}</td><td class="n">${s.c['Thiếu']}</td><td class="n">${s.c['Chưa xuất']}</td><td class="n">${s.c['Thừa']}</td><td>${rtag(s.recStatus)}</td><td class="mut">${esc(s.px.concat(s.pxIn).join(', '))}</td></tr>`;
+  if(open.has(s.idx))h+=s.all.map(it=>`<tr class="det"><td>${it.rec?'<span class="tag s-thua">'+esc(t('tRec'))+'</span>':''}</td><td colspan="2">${esc(plan.mats[it.j].name)}</td><td>${it.rec?rtag(it.st):tag(it.st)}</td><td class="n">KH ${fmt(it.p)}</td><td class="n">${it.rec?'↙':'↗'} ${fmt(it.a)}</td><td class="n" colspan="2">${it.a-it.p>0?'+':''}${fmt(it.a-it.p)}</td><td></td><td class="mut">${esc(it.px.join(', '))}</td></tr>`).join('');return h}).join('')||`<tr><td colspan="10" class="empty">—</td></tr>`}
+$('#rcChips').onclick=e=>{const b=e.target.closest('.chip');if(!b)return;rcFilter=b.dataset.r;renderCtl()};
 $('#stChips').onclick=e=>{const b=e.target.closest('.chip');if(!b)return;stFilter=b.dataset.k;renderCtl()};
 $('#cBody').onclick=e=>{const r=e.target.closest('tr.site');if(!r)return;const i=+r.dataset.i;open.has(i)?open.delete(i):open.add(i);renderCtl()};
 $('#cQ').oninput=renderCtl;
@@ -659,12 +724,14 @@ $('#cDown').onclick=()=>{if(res)XLSX.writeFile(controlBook(plan,res),`Kiem_soat_
 function renderWarn(){if(!res){$('#warnBox').innerHTML='';$('#warnCnt').hidden=true;return}const W=res.warns,ex=Object.values(W.extraMat);
  const dzBad=[];PROVS.forEach(p=>{if(res.planProv[p])plan.mats.forEach((m,j)=>{const pl=res.planProv[p][j],d=res.dz[p][j];if(d>pl)dzBad.push([p,m.name,pl,d])})});
  const thua=[];res.sites.forEach(s=>s.items.forEach(it=>{if(it.st==='Thừa')thua.push([s.prov,s.code,plan.mats[it.j].name,it.p,it.a,it.px.join(', ')])}));
+ const rthua=[];res.sites.forEach(s=>s.recItems.forEach(it=>{if(it.st==='Thu thừa')rthua.push([s.prov,s.code,plan.mats[it.j].name,it.p,it.a,it.px.join(', ')])}));
  const need={},sh={};splitDumez(buildDumezRows(plan,res,cfg,choice,'remain',exNames,{}),plan,cfg.src||{}).forEach(r=>{need[r.code]=(need[r.code]||0)+r.q;sh[r.code]=(sh[r.code]||0)+r.short});
  const R=plan.stockRot||{},stockBad=Object.keys(plan.stock).length||Object.keys(R).length?Object.keys(sh).filter(c=>sh[c]>0).map(c=>[c,plan.names[c]||exNames[c]||'',need[c],plan.stock[c]||0,R[c]||0,sh[c]]):[];
- const total=thua.length+dzBad.length+W.outPlan.length+W.byNote.length+stockBad.length;$('#warnCnt').hidden=!total;$('#warnCnt').textContent=total;
+ const total=thua.length+dzBad.length+W.outPlan.length+W.byNote.length+stockBad.length+rthua.length+W.inOut.length;$('#warnCnt').hidden=!total;$('#warnCnt').textContent=total;
  const box=(k,h,rows,lvl)=>`<details class="card" ${rows.length&&lvl?'open':''}><summary style="cursor:pointer;font-weight:700;font-size:15px">${esc(t(k))} <span class="tag ${rows.length?(lvl?'s-chua':'s-thieu'):'s-ok'}">${rows.length}</span></summary>${rows.length?`<div class="scroll" style="margin-top:10px;max-height:50vh"><table><thead><tr>${h.map(x=>`<th>${esc(x)}</th>`).join('')}</tr></thead><tbody>${rows.slice(0,500).map(r=>`<tr>${r.map(c=>typeof c==='number'?`<td class="n">${fmt(c)}</td>`:`<td>${esc(c)}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`:''}</details>`;
  $('#warnBox').innerHTML=box('w6',['Mã hàng','Tên hàng','Cần YC','Tồn NEW','Tồn ROT','Thiếu'],stockBad,1)+box('w1',['Tỉnh','Trạm','Vật tư','KH','Thực xuất','Phiếu'],thua,1)+box('w2',['Tỉnh','Vật tư','KH','Đã chuyển'],dzBad,1)+
   box('w3',['Số phiếu','Kho xuất','Mã CT','Mã hàng','SL','Diễn giải'],W.outPlan.map(e=>[e.px,e.out,e.cons,e.code,e.qty,e.note]),1)+box('w4',['Số phiếu','Trạm','Mã hàng','SL','Diễn giải'],W.byNote.map(e=>[e.px,e.site,e.code,e.qty,e.note]),1)+
+  box('w7',['Tỉnh','Trạm','Vật tư','KH thu hồi','Thực nhập','Phiếu nhập'],rthua,1)+box('w8',['Số phiếu','Kho nhập','Mã CT','Mã hàng','SL','Diễn giải'],W.inOut.map(e=>[e.px,e.out,e.cons,e.code,e.qty,e.note]),1)+
   box('w5',['Tỉnh','Trạm','Mã hàng','Tên hàng','SL','Phiếu'],ex.map(x=>[x.prov,x.site,x.code,x.name,x.qty,[...x.px].join(', ')]),0)}
 
 function renderHist(){$('#hBody').innerHTML=hist.map(r=>`<tr>${r.map((c,i)=>`<td${i===4||i===5?' class="n"':''}>${esc(i===5?fmt(num(c)):c)}</td>`).join('')}</tr>`).join('')||`<tr><td colspan="7" class="empty">—</td></tr>`}
@@ -679,7 +746,7 @@ $('#pSave').onclick=async()=>{if(!ONLINE)return;try{await api('changePass',{old:
 async function pull(manual){if(!ONLINE||!session)return;if(isAdmin()&&(cfgDirty||saving))return;
  try{const j=await api('load');const m=j.data&&j.data.meta||{};const changed=manual||!meta||m.savedAt!==meta.savedAt||JSON.stringify(j.stock&&[j.stock.new&&j.stock.new.info,j.stock.rot&&j.stock.rot.info])!==JSON.stringify([stk.new&&stk.new.info,stk.rot&&stk.rot.info]);
   hist=j.history||hist;if(!changed){renderHist();return}
-  initCfg(j.config&&j.config.cfg);if(j.data){const u=unpackData(j.data);plan=u.plan;exps=u.exps;choice=u.choice;meta=u.meta;exNames={};exps.forEach(x=>{if(!exNames[x.code])exNames[x.code]=x.name})}
+  initCfg(j.config&&j.config.cfg);if(j.data){const u=unpackData(j.data);plan=u.plan;exps=u.exps;imps=u.imps;choice=u.choice;meta=u.meta;exNames={};exps.forEach(x=>{if(!exNames[x.code])exNames[x.code]=x.name})}
   if(j.stock){stk.new=rowsToStk(j.stock.new);stk.rot=rowsToStk(j.stock.rot)}applyStock();renderCfg();recalc();setTitle();if(!manual)toast('Đã cập nhật dữ liệu mới nhất');}
  catch(e){if(manual)toast(e.message,true)}}
 $('#refresh').onclick=async()=>{busy('Đang tải dữ liệu mới nhất…');await pull(true);busy()};
