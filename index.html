@@ -103,6 +103,9 @@ main{padding:clamp(14px,2.5vw,28px)}
   <button data-p="kt"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 20h20M4 20V8l5-3 5 3v12M14 12h6v8"/><path d="M17 3v6M14 6l3 3 3-3"/></svg><span data-i="nKt">Kho tổng → CN</span><span class="cnt" id="ktCnt" hidden></span></button>
   <button data-p="site"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2v20M8 22h8M7 6l5 4 5-4M5 11l7 5 7-5"/></svg><span data-i="nSite">YC xuất CN → Trạm</span></button>
   <button data-p="ctl"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 11l3 3 8-8"/><path d="M20 12v7a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h9"/></svg><span data-i="nCtl">Kiểm soát phiếu</span></button>
+  <button data-p="cn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 21s-7-6.2-7-11a7 7 0 0 1 14 0c0 4.8-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/></svg><span data-i="nCn">Chi nhánh</span></button>
+  <button data-p="ton"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 7l9-4 9 4v10l-9 4-9-4z"/><path d="M3 7l9 4 9-4M12 11v10"/><circle cx="18" cy="18" r="0"/></svg><span data-i="nTon">Hàng tồn chi nhánh</span><span class="cnt" id="tonCnt" hidden></span></button>
+  <button data-p="rep"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 2h9l5 5v15H6z"/><path d="M14 2v6h6M9 13h8M9 17h8M9 9h3"/></svg><span data-i="nRep">Báo cáo điều hành</span></button>
   <button data-p="warn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3 2 21h20L12 3z"/><path d="M12 10v5M12 18h.01"/></svg><span data-i="nWarn">Cảnh báo</span><span class="cnt" id="warnCnt" hidden></span></button>
   <button data-p="hist"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg><span data-i="nHist">Lịch sử YC</span></button>
   <button data-p="users"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="9" cy="8" r="4"/><path d="M2 21c0-4 3-6 7-6s7 2 7 6"/><path d="M17 11a3 3 0 1 0 0-6M22 21c0-3-2-5-4-5.5"/></svg><span data-i="nUsers">Tài khoản</span></button>
@@ -160,18 +163,18 @@ main{padding:clamp(14px,2.5vw,28px)}
 <section id="p-data" hidden>
  <div class="grid2">
   <div class="card drop" id="dPlan"><b data-i="fPlan">① File kế hoạch (Annex)</b><span class="mut" data-i="fPlanHint">Đọc sheet Sumary (trạm × vật tư) và sheet "kho new" (tồn NATCOM_NEW)</span><input type="file" id="fPlan" accept=".xlsx,.xls" data-admin><div id="sPlan" class="mut"></div></div>
-  <div class="card drop" id="dExp"><b data-i="fExp">② File tổng xuất (Export_Summary)</b><span class="mut" data-i="fExpHint2">2 file riêng: kho NEW và kho ROT. Nạp lại ô nào thì chỉ thay dữ liệu ô đó.</span>
-   <div class="stk">
-    <div id="exNewBox"><b class="k" data-i="exNew">Tổng xuất kho NEW</b><span class="mut" id="sExpNew">—</span><input type="file" id="fExpNew" accept=".xls,.xlsx" multiple data-admin><button class="btn ghost sm" data-admin data-clr="new" style="justify-self:start" data-i="clr">Xoá</button></div>
-    <div id="exRotBox"><b class="k" data-i="exRot">Tổng xuất kho ROT</b><span class="mut" id="sExpRot">—</span><input type="file" id="fExpRot" accept=".xls,.xlsx" multiple data-admin><button class="btn ghost sm" data-admin data-clr="rot" style="justify-self:start" data-i="clr">Xoá</button></div>
-   </div></div>
+  <div class="card drop" id="dExp"><b data-i="fExp">② File tổng xuất (Export_Summary)</b><span class="mut">Chọn cùng lúc file kho NEW và kho ROT (hoặc nhiều tháng). Tool tự đọc từng file để nhận NEW / ROT; nạp lại loại nào thì thay dữ liệu loại đó.</span>
+   <input type="file" id="fExpAll" accept=".xls,.xlsx" multiple data-admin>
+   <div class="stk"><div id="exNewBox"><b class="k">Kho NEW</b><span class="mut" id="sExpNew">—</span><button class="btn ghost sm" data-admin data-clr="new" style="justify-self:start">Xoá</button></div>
+    <div id="exRotBox"><b class="k">Kho ROT</b><span class="mut" id="sExpRot">—</span><button class="btn ghost sm" data-admin data-clr="rot" style="justify-self:start">Xoá</button></div></div></div>
   <div class="card drop" id="dImp"><b data-i="fImp">②b File tổng nhập (Import_Summary)</b><span class="mut" data-i="fImpHint">Đối chiếu phần THU HỒI (cột Recall / REMOVE trong kế hoạch) với phiếu nhập kho từ trạm. Chọn được nhiều file.</span><input type="file" id="fImp" accept=".xls,.xlsx" multiple data-admin><div id="sImp" class="mut"></div><button class="btn ghost sm" data-admin id="clrImp" data-i="clrImp" style="justify-self:start">Xoá các file tổng nhập đã nạp</button></div>
  </div>
  <style>.stk{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:14px}.stk>div{border:1px solid var(--line);border-radius:12px;padding:14px;display:grid;gap:6px;background:var(--bg)}.stk>div.ok{border-color:var(--ok)}.stk b.k{font-size:15px}.stk .big{font-size:22px;font-weight:800;color:var(--or)}</style>
- <div class="card"><h3 data-i="fStock">③ Tồn kho NEW / ROT</h3><p class="mut" data-i="fStockHint" style="margin-top:-6px">Báo cáo "DETAIL STATISTIC MATERIAL IN WAREHOUSE". Tool tự nhận kho theo tiêu đề (NATCOM_NEW / NATCOM_ROTATIONAL1). Mỗi lần import, tồn kho được lưu ngay lên Google Sheet và thay thế bản cũ.</p>
+ <div class="card"><h3 data-i="fStock">③ Tồn kho NEW / ROT</h3><p class="mut" style="margin-top:-6px">Chọn 1 hoặc nhiều file tồn (một file có thể chứa cả sheet NEW và ROT). Tool tự nhận kho theo tiêu đề (NATCOM_NEW / NATCOM_ROTATIONAL1) và lưu ngay lên Google Sheet, thay bản cũ.</p><p hidden data-i="fStockHint">Báo cáo "DETAIL STATISTIC MATERIAL IN WAREHOUSE". Tool tự nhận kho theo tiêu đề (NATCOM_NEW / NATCOM_ROTATIONAL1). Mỗi lần import, tồn kho được lưu ngay lên Google Sheet và thay thế bản cũ.</p>
+  <input type="file" id="fStAll" accept=".xls,.xlsx" multiple data-admin style="margin-bottom:10px">
   <div class="stk">
-   <div id="stNew"><b class="k">NATCOM_NEW</b><span class="mut" id="stNewInfo">—</span><input type="file" id="fStNew" accept=".xls,.xlsx" data-admin></div>
-   <div id="stRot"><b class="k">NATCOM_ROTATIONAL1 (ROT)</b><span class="mut" id="stRotInfo">—</span><input type="file" id="fStRot" accept=".xls,.xlsx" data-admin></div>
+   <div id="stNew"><b class="k">NATCOM_NEW</b><span class="mut" id="stNewInfo">—</span></div>
+   <div id="stRot"><b class="k">NATCOM_ROTATIONAL1 (ROT)</b><span class="mut" id="stRotInfo">—</span></div>
   </div></div>
  <div class="card"><h3 data-i="matTitle">Vật tư trong kế hoạch</h3><p class="mut" data-i="matHint" style="margin-top:-6px">Nhóm có nhiều mã thay thế: chọn mã dùng để tạo YC. Khi đối chiếu, mọi mã trong nhóm đều được tính.</p>
   <div class="scroll"><table id="tMat"><thead><tr><th>#</th><th data-i="hGroup">Nhóm vật tư</th><th data-i="hType">Loại</th><th data-i="hAlt">Mã thay thế (tồn)</th><th data-i="hUse">Mã tạo YC</th><th class="n" data-i="hPlanTot">Tổng KH</th><th data-i="hEnough">Đủ / thiếu hàng</th><th class="n" data-i="hStock">Tồn NEW</th><th class="n" data-i="hStockRot">Tồn ROT</th><th data-i="hSrc">Kho xuất YC</th></tr></thead><tbody></tbody></table></div></div>
@@ -186,9 +189,14 @@ main{padding:clamp(14px,2.5vw,28px)}
    <label><span>Nguồn Madeline NEW</span><br><input type="text" data-kt="Madeline NEW" style="width:220px"></label>
    <label><span>Nguồn Madeline ROT</span><br><input type="text" data-kt="Madeline ROT" style="width:200px"></label>
    <label><span data-i="cCons">Mã công trình</span><br><input type="text" id="cCons" style="width:150px" title="{SITE}=BTS_CODE, {NAME}=BTS_NAME"></label>
-   <label><span data-i="cDC">Từ khoá QĐ</span><br><input type="text" id="cDC" style="width:170px" placeholder="390623"></label>
+   <label><span>Ngày kế hoạch (n)</span> <span class="mut">— chỉ tính phiếu ra/thu trạm từ ngày n+1</span><br><input type="date" id="cPlanD" style="width:170px"></label>
+   <label><span data-i="cDC">Từ khoá QĐ</span> <span class="mut">(nhiều QĐ cách nhau dấu phẩy)</span><br><input type="text" id="cDC" style="width:220px" placeholder="390623, 392823"></label>
+   <div style="flex-basis:100%;display:flex;flex-wrap:wrap;gap:8px;align-items:center" id="dcBox"></div>
+   <label style="flex-basis:100%;display:flex;gap:8px;align-items:center"><input type="checkbox" id="cInfer"> <span><b>Suy luận theo số lượng:</b> tính vào kế hoạch các phiếu ghi QĐ khác nếu số lượng từng mã khớp đúng kế hoạch của trạm (≥ 80% số mã, tối thiểu 2 mã hoặc 1 mã SL &gt; 1). Tắt = chỉ cảnh báo để xác nhận.</span></label>
+   <label><span>Tuổi hàng: vàng sau (ngày)</span><br><input type="number" id="cAgeW" style="width:90px"></label>
+   <label><span>đỏ sau (ngày)</span><br><input type="number" id="cAgeB" style="width:90px"></label>
   </div>
-  <div class="scroll"><table class="cfg"><thead><tr><th data-i="hProv">Tỉnh</th><th data-i="hWh">Mã kho CN</th><th data-i="hGrp">Mã đơn vị nhận</th><th data-i="hEmpD">NV nhận (Dumez→CN)</th><th data-i="hEmpS">NV nhận (ra trạm)</th><th data-i="hRe">Nhận diện kho CN trong tổng xuất</th></tr></thead><tbody id="cfgBody"></tbody></table></div>
+  <div class="scroll"><table class="cfg"><thead><tr><th data-i="hProv">Tỉnh</th><th data-i="hWh">Mã kho CN</th><th data-i="hGrp">Mã đơn vị nhận</th><th data-i="hEmpD">NV nhận (Dumez→CN)</th><th data-i="hEmpS">NV nhận (ra trạm)</th><th data-i="hRe">Nhận diện kho CN trong tổng xuất</th><th>WhatsApp chi nhánh</th></tr></thead><tbody id="cfgBody"></tbody></table></div>
   <div class="row" style="margin-top:10px" data-admin><button class="btn ghost sm" id="cfgReset" data-i="cfgReset">Khôi phục mặc định</button></div>
  </div>
  <div class="savebar" data-admin><button class="btn" id="saveSheet"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 3h11l5 5v13H5z"/><path d="M8 3v6h8V3M8 21v-7h8v7"/></svg><span data-i="saveSheet">Lưu lên Google Sheet</span></button><span class="mut" id="saveMsg"></span></div>
@@ -214,6 +222,7 @@ main{padding:clamp(14px,2.5vw,28px)}
   <p class="mut" style="margin:10px 0 0" data-i="ktHint">So sánh phiếu xuất từ Dumez, Dumez Reuse, Madeline NEW, Madeline ROT xuống kho chi nhánh (kho CN mới và kho thu hồi CN) với tổng kế hoạch lắp đặt của từng tỉnh. Lọc theo từ khoá QĐ ở trang Dữ liệu. Bấm một dòng để xem từng phiếu.</p></div>
  <div class="card"><h3 data-i="ktProv">Tiến độ chuyển hàng theo chi nhánh</h3><div id="ktBars"></div></div>
  <div class="card tbl"><table><thead><tr id="ktHead"></tr></thead><tbody id="ktBody"></tbody></table></div>
+ <div class="card tbl" style="max-height:60vh"><h3>Hàng tồn tại chi nhánh — tuổi hàng</h3><p class="mut" style="margin-top:-6px">Tính theo nguyên tắc hàng về trước xuất trước: phần kho tổng đã chuyển về CN mà CN chưa xuất ra trạm (lắp đặt), và phần CN đã thu từ trạm mà chưa chuyển về Dumez / Madeline (thu hồi). Ngưỡng cảnh báo chỉnh ở trang Dữ liệu.</p><table><thead><tr><th>Tỉnh</th><th>Loại</th><th>Vật tư</th><th class="n">Đã nhận</th><th class="n">Đã xuất / chuyển</th><th class="n">Còn tồn tại CN</th><th>Nhận sớm nhất còn tồn</th><th class="n">Số ngày</th><th>Phiếu còn tồn</th></tr></thead><tbody id="agBody"></tbody></table></div>
 </section>
 
 <section id="p-site" hidden>
@@ -242,7 +251,44 @@ tr.det td{background:color-mix(in srgb,var(--or2) 45%,transparent);font-size:13p
  <div class="card tbl"><table><thead><tr><th data-i="hProv">Tỉnh</th><th data-i="hSite">Trạm</th><th data-i="hSName">Tên</th><th data-i="hSt">Trạng thái</th><th class="n" data-i="stDu">Đủ</th><th class="n" data-i="stThieu">Thiếu</th><th class="n" data-i="stChua">Chưa xuất</th><th class="n" data-i="stThua">Thừa</th><th data-i="hRec">Thu hồi</th><th data-i="hPx">Phiếu xuất / nhập</th></tr></thead><tbody id="cBody"></tbody></table></div>
 </section>
 
-<section id="p-warn" hidden><div id="warnBox"></div></section>
+<section id="p-ton" hidden>
+ <style>#tonBody tr.lot td{background:color-mix(in srgb,var(--line) 25%,transparent);font-size:12px}#tonBody tr.main{cursor:pointer}.agebar{display:flex;height:10px;border-radius:6px;overflow:hidden;min-width:120px;background:var(--line)}.agebar i{display:block}</style>
+ <div class="kpis" id="tonKpis"></div>
+ <div class="card"><h3>Theo chi nhánh</h3><p class="mut" style="margin-top:-6px">Số ngày tồn tính từ <b>ngày phiếu Dumez / Madeline xuất xuống chi nhánh</b> (hàng thu hồi: từ ngày CN nhận từ trạm). Hàng đã xuất ra trạm được trừ theo nguyên tắc nhập trước – xuất trước (FIFO).</p>
+  <div class="scroll"><table><thead><tr><th>Chi nhánh</th><th class="n">Số mặt hàng</th><th class="n">SL còn tồn</th><th class="n">≤ <span class="aw"></span> ngày</th><th class="n"><span class="aw"></span>–<span class="ab"></span> ngày</th><th class="n">&gt; <span class="ab"></span> ngày</th><th class="n">Lâu nhất</th><th>Cơ cấu tuổi</th></tr></thead><tbody id="tonProvBody"></tbody></table></div></div>
+ <div class="card"><div class="row">
+  <label>Chi nhánh <select id="tProv"><option value="">Tất cả</option></select></label>
+  <label>Loại <select id="tKind"><option value="">Tất cả</option><option>Lắp đặt</option><option>Ngoài KH</option><option>Thu hồi</option></select></label>
+  <label>Kế hoạch / QĐ <select id="tPlan"><option value="">Tất cả</option></select></label>
+  <label>Tuổi <select id="tAge"><option value="">Tất cả</option><option value="ok">Trong hạn</option><option value="warn">Cần xử lý</option><option value="bad">Quá hạn</option></select></label>
+  <input type="search" id="tQ" placeholder="Tìm mã / tên hàng / số phiếu…" style="flex:1;min-width:200px">
+  <button class="btn" id="tDown">Tải báo cáo (.xlsx)</button></div>
+  <div class="scroll" style="max-height:65vh"><table><thead><tr><th>Chi nhánh</th><th>Loại</th><th>Kế hoạch / QĐ</th><th>Mã hàng</th><th>Tên hàng</th><th class="n">Đã nhận</th><th class="n">Đã xuất / chuyển</th><th class="n">Còn tồn</th><th>Ngày xuất xuống CN (sớm nhất)</th><th class="n">Số ngày</th><th class="n">Lô</th></tr></thead><tbody id="tonBody"></tbody></table></div>
+  <p class="mut" style="margin-top:8px">Bấm một dòng để xem từng phiếu còn tồn (ngày xuất, nguồn, QĐ, số lượng, số ngày).</p></div>
+</section>
+<section id="p-cn" hidden>
+ <style>.cnhead{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:14px}.todo li{margin:6px 0}.todo b{color:var(--or)}#cnMsg{width:100%;min-height:260px;font:14px/1.55 "Be Vietnam Pro",system-ui,sans-serif;border:1px solid var(--line);border-radius:10px;padding:10px;background:var(--bg);color:var(--ink)}</style>
+ <div class="card"><div class="cnhead"><label>Chi nhánh <select id="cnProv"></select></label><button class="btn" id="cnWa">Gửi WhatsApp</button><button class="btn ghost" id="cnCopy">Copy nội dung</button><span class="mut" id="cnPhone"></span></div>
+  <div class="kpis" id="cnKpis"></div></div>
+ <div class="grid2"><div class="card"><h3>Việc cần xử lý</h3><ol class="todo" id="cnTodo"></ol></div>
+  <div class="card"><h3>Nội dung gửi chi nhánh</h3><p class="mut" style="margin-top:-6px">Sửa được trước khi gửi. Số WhatsApp của từng chi nhánh nhập ở trang Dữ liệu &amp; cấu hình.</p><textarea id="cnMsg"></textarea></div></div>
+ <div class="card tbl" style="max-height:55vh"><h3>Trạm chưa hoàn thành</h3><table><thead><tr><th>Trạm</th><th>Tên</th><th>Trạng thái</th><th>Vật tư còn thiếu</th><th>Thu hồi</th></tr></thead><tbody id="cnSites"></tbody></table></div>
+</section>
+
+<section id="p-rep" hidden>
+ <style>
+ .rep{background:#fff;color:#111;max-width:1000px;margin:0 auto;padding:36px 44px;border-radius:6px;box-shadow:0 2px 14px #0002;font:14px/1.55 "Times New Roman",Times,serif}
+ .rep h1{font-size:19px;text-align:center;margin:18px 0 4px;color:#0b2a5b}.rep h2{font-size:15.5px;color:#0b2a5b;margin:18px 0 6px}
+ .rep table{font-size:12.5px;margin:6px 0 10px}.rep th{background:#eef2f8;color:#0b2a5b}.rep td,.rep th{border:1px solid #b9c3d3;padding:4px 6px}
+ .rhead{display:grid;grid-template-columns:1fr 1fr;gap:10px;text-align:center;font-size:13px}.rhead b{display:block}
+ .rsign{display:grid;grid-template-columns:1fr 1fr;text-align:center;margin-top:30px;font-weight:700}
+ @media print{body{background:#fff}.app>aside,.banner,#toast,.noprint{display:none!important}.app{display:block;background:none}main{padding:0}.rep{box-shadow:none;max-width:none;padding:0}section:not(#p-rep){display:none!important}}
+ </style>
+ <div class="card noprint"><div class="row"><button class="btn" id="repPrint">In / lưu PDF</button><button class="btn ghost" id="repWord">Tải Word (.doc)</button><span class="mut">Báo cáo tự lập từ dữ liệu hiện tại. Bấm vào nội dung để sửa câu chữ trước khi in.</span></div></div>
+ <div class="rep" id="repBox" contenteditable="true"></div>
+</section>
+
+<section id="p-warn" hidden><div id="nsCard"></div><div id="warnBox"></div></section>
 
 <section id="p-hist" hidden>
  <div class="card tbl"><table><thead><tr><th data-i="hTime">Thời gian</th><th data-i="user">Tài khoản</th><th data-i="hType">Loại</th><th data-i="hProv">Tỉnh</th><th class="n" data-i="hLines">Số dòng</th><th class="n" data-i="hTotal">Tổng SL</th><th data-i="hFile">File</th></tr></thead><tbody id="hBody"></tbody></table></div>
@@ -274,7 +320,7 @@ tr.det td{background:color-mix(in srgb,var(--or2) 45%,transparent);font-size:13p
 const API_URL='https://script.google.com/macros/s/AKfycbySa9F_BmKmTvSFggZc6aGOQ5c5oK0EAjziiOFu645wbG2XHye_mEpNAMKN5uudVgQ/exec';
 
 const PROVS=['ART','CEN','NOR','NOT','OUE1','OUE2','OUE3','SUD'];
-const DEF_CFG={ktSrc:{'Dumez':'Stocks DUMEZ','Dumez Reuse':"Company' Reuse",'Madeline NEW':'NEW Stock of Natcom at Madeline','Madeline ROT':'ROTATIONAL Stock of Natcom'},madeName:'Madeline',dzName:"DUMEZ|Natcom Company|Head Office|KCS|LIQUIDATION|THANH L",recName:"Company' Reuse|ROTATIONAL|DUMEZ|Madeline",dumez:'NATCOM_NEW',dumezName:'Stocks DUMEZ',rot:'NATCOM_ROTATIONAL1',rotName:'ROTATIONAL Stock of Natcom',cons:'{SITE}',dc:'',
+const DEF_CFG={inferQty:false,planDate:'',ageWarn:15,ageBad:30,assign:{},ktSrc:{'Dumez':'Stocks DUMEZ','Dumez Reuse':"Company' Reuse",'Madeline NEW':'NEW Stock of Natcom at Madeline','Madeline ROT':'ROTATIONAL Stock of Natcom'},madeName:'Madeline',dzName:"DUMEZ|Natcom Company|Head Office|KCS|LIQUIDATION|THANH L",recName:"Company' Reuse|ROTATIONAL|DUMEZ|Madeline",dumez:'NATCOM_NEW',dumezName:'Stocks DUMEZ',rot:'NATCOM_ROTATIONAL1',rotName:'ROTATIONAL Stock of Natcom',cons:'{SITE}',dc:'',
  prov:{ART:{wh:'ART_NEW',grp:'SVG_ART',empD:'',empS:'',re:'ARTIBONITE'},
   CEN:{wh:'CEN_NEW',grp:'SVG_CEN',empD:'',empS:'',re:'CENTRE'},
   NOR:{wh:'NOR_NEW',grp:'SVG_NOR',empD:'',empS:'',re:'SUCCURSALE NORD \\\\'},
@@ -318,7 +364,9 @@ function parsePlan(wb){
   const q=mats.map(m=>Math.max(0,num(r[m.col])));
   sites.push({prov:normProv(r[cPro]),pos:S(r[cPos]),name:S(r[cName]),code,q})}
  const sn=parseStockBook(wb,'new'),sr=parseStockBook(wb,'rot');
- return {sheet:ws,mats,sites,stock:sn?sn.stock:{},stockRot:sr?sr.stock:{},stockInfo:{new:sn?{src:'Annex · '+sn.sheet,date:sn.date}:null,rot:sr?{src:'Annex · '+sr.sheet,date:sr.date}:null},names:{...(sr?sr.names:{}),...(sn?sn.names:{})}};
+ // Số QĐ ghi trong file kế hoạch (bỏ qua sheet tồn kho)
+ const dcs=new Set();for(const n of wb.SheetNames){if(/kho\s*(new|rot)/i.test(n))continue;const r=XLSX.utils.sheet_to_json(wb.Sheets[n],{header:1,defval:'',raw:true});for(const row of r.slice(0,60))for(const v of row){const t=S(v);if(/\d{6}/.test(t))dcFull(t).forEach(x=>dcs.add(x))}}
+ return {sheet:ws,dcs:[...dcs],mats,sites,stock:sn?sn.stock:{},stockRot:sr?sr.stock:{},stockInfo:{new:sn?{src:'Annex · '+sn.sheet,date:sn.date}:null,rot:sr?{src:'Annex · '+sr.sheet,date:sr.date}:null},names:{...(sr?sr.names:{}),...(sn?sn.names:{})}};
 }
 
 // Đọc báo cáo "DETAIL STATISTIC MATERIAL IN WAREHOUSE" (tồn chi tiết theo kho)
@@ -369,6 +417,9 @@ function parseImport(wb,fileName){
    sig:[px,g('code'),g('qty'),g('cons'),g('note'),d,g('price'),g('from')].map(S).join('|')})}
  return out;
 }
+// Nhận file tổng xuất là kho NEW hay ROT: theo tên file, rồi theo tên kho xuất trong file
+function detectExpKind(rows,fileName){const f=S(fileName).toLowerCase();if(/(^|[^a-z])rot|rotation|reuse|thu.?h[oồ]i/.test(f))return 'rot';if(/(^|[^a-z])new([^a-z]|$)|_new|moi|mới/.test(f))return 'new';
+ let r=0,n=0;rows.forEach(e=>{/reuse|rotational|recall|thu h[ồo]i|ROT\b/i.test(e.out)?r++:n++});return r>n?'rot':'new'}
 function mergeExports(lists){
  const best={},res=[];
  for(const L of lists){const seen={};
@@ -377,15 +428,19 @@ function mergeExports(lists){
  return res;
 }
 // Số QĐ trong diễn giải: "2026_390623/AP-DAO_DEPT", "DC: 390623/AP-DAO_DEPT"
+function dcFull(note){const s=new Set(),re=/(?:(20\d{2})\s*[_-]\s*)?(\d{6})\s*\/\s*([A-Z]{2,3}-[A-Z_]+)/g;let m;while((m=re.exec(S(note))))s.add((m[1]?m[1]+'_':'')+m[2]+'/'+m[3]);const re2=/(20\d{2})\s*[_-]\s*(\d{6})(?!\s*\/)/g;while((m=re2.exec(S(note))))s.add(m[1]+'_'+m[2]);return [...s]}
 function dcList(note){const s=new Set(),re=/(?:20\d{2}\s*[_-]\s*(\d{5,7}))|(?:\b(\d{6})\s*\/\s*[A-Z]{2,3}-[A-Z]+)/g;let m;while((m=re.exec(S(note))))s.add(m[1]||m[2]);return [...s]}
 function analyze(plan,exps,cfg,imps){
  imps=imps||[];const isRec=j=>!!plan.mats[j].rec;
  const grpAdd={},grpRec={};plan.mats.forEach((m,j)=>m.codes.forEach(c=>{(m.rec?grpRec:grpAdd)[c]=j}));
  const siteIdx={};plan.sites.forEach((s,i)=>siteIdx[s.code]=i);
  const planRe=new RegExp('\\b('+plan.sites.map(s=>s.code).join('|')+')','i');
- const dcKeys=S(cfg.dc).split(/[,;\s]+/).filter(Boolean),hasDC=n=>!dcKeys.length||dcKeys.some(k=>n.includes(k));
+ const dcKeys=S(cfg.dc).split(/[,;\s]+/).filter(Boolean),hasDC=n=>{if(!dcKeys.length)return true;const L=dcList(n),K=dcKeys.map(k=>(S(k).match(/\d{5,7}/)||[k])[0]);return L.length?L.some(d=>K.includes(d)):K.some(k=>n.includes(k))};
  // in = tính vào kế hoạch (đúng QĐ theo dõi, hoặc phiếu không ghi QĐ); out = ghi QĐ khác → ngoài kế hoạch
- const cls=n=>{if(!dcKeys.length||dcKeys.some(k=>n.includes(k)))return 'in';return dcList(n).length?'out':'in'};
+ const planD=cfg.planDate?new Date(cfg.planDate+'T00:00:00'):null,preKH=e=>{if(!planD)return false;const d=parseDate(e.date);return !!(d&&d<=planD)};
+ const keyNums=dcKeys.map(k=>(S(k).match(/\d{5,7}/)||[k])[0]);
+ const isTracked=n=>{const L=dcList(n);return L.length?L.some(d=>keyNums.includes(d)):keyNums.some(k=>n.includes(k))};
+ const cls=n=>{if(!dcKeys.length||isTracked(n))return 'in';return dcList(n).length?'out':'in'};
  const Q=()=>plan.mats.map(()=>({q:0,dc:new Set()}));const addQ=(o,e)=>{o.q+=e.qty;const d=dcList(e.note);(d.length?d:['(không ghi QĐ)']).forEach(x=>o.dc.add(x))};
  const provOf=n=>{for(const p of PROVS){const re=cfg.prov[p]&&cfg.prov[p].re;if(!re)continue;try{if(new RegExp(re,'i').test(n))return p}catch(e){}}return ''};
  const provOfAny=n=>{const p=provOf(n);if(p)return p;const m=S(n).toUpperCase().match(/\b(ART|CEN|NORD OUEST|NOR|NORD|NOT|SUD|OUE0?([123])|OUEST ?([123]))\b/);if(!m)return '';const k=m[1];if(/NORD OUEST|NOT/.test(k))return 'NOT';if(/NOR/.test(k))return 'NOR';const d=m[2]||m[3];return d?'OUE'+d:k};
@@ -398,21 +453,22 @@ function analyze(plan,exps,cfg,imps){
  const inBy={},ctrIn={};PROVS.forEach(p=>{inBy[p]={CN:Z(),Dumez:Z(),Madeline:Z(),'Khác':Z()};ctrIn[p]={Dumez:Z(),Madeline:Z()}});const rzBy={};PROVS.forEach(p=>rzBy[p]={Dumez:Z(),Madeline:Z()});
  const dIn=plan.sites.map(Q),dOut=plan.sites.map(Q);
  const slips=plan.sites.map(()=>plan.mats.map(()=>new Set())),siteSlips=plan.sites.map(()=>new Set()),siteIn=plan.sites.map(()=>new Set());
- const lines=[],inLines=[];const warns={outPlan:[],byNote:[],extraMat:{},inOut:[]};
+ const lines=[],inLines=[];const warns={outPlan:[],byNote:[],extraMat:{},inOut:[],noSite:[]};
  const dz={},rz={},dzBy={},dzIn={},dzOut={},rzOut={};PROVS.forEach(p=>{dz[p]=Z();rz[p]=Z();dzBy[p]={};KTK.forEach(k=>dzBy[p][k]=Z());dzIn[p]=Q();dzOut[p]=Q();rzOut[p]=Q()});const outLines=[];const dzLines=[],rzLines=[];
- const findSite=e=>{let m=e.cons.match(SITE_RE),site=m?m[0]:'',how='Mã CT';if(!(site in siteIdx)){const mm=e.note.match(planRe);if(mm){site=mm[1].toUpperCase();how='Diễn giải'}else site=''}return [site,how]};
+ const ASG=cfg.assign||{};
+ const findSite=e=>{const as=ASG[e.px];if(as&&as in siteIdx)return [as,'Gán tay'];let m=e.cons.match(SITE_RE),site=m?m[0]:'',how='Mã CT';if(!(site in siteIdx)){const mm=e.note.match(planRe);if(mm){site=mm[1].toUpperCase();how='Diễn giải'}else site=''}return [site,how]};
  for(const e of exps){
   const j=grpAdd[e.code],jr=grpRec[e.code];
   const src=ktOf(e.out);
-  if(src&&e.rcv){if(ktOf(e.rcv)||dumezRe.test(e.rcv))continue;const p=provOf(e.rcv)||provOfAny(e.rcv);if(p&&j!=null){if(cls(e.note)==='out'){addQ(dzOut[p][j],e);outLines.push({...e,prov:p,mat:j,src,flow:'Kho tổng → CN'})}else{dz[p][j]+=e.qty;dzBy[p][src][j]+=e.qty;addQ(dzIn[p][j],e);dzLines.push({...e,prov:p,mat:j,src})}}continue}
+  if(src&&e.rcv){if(ktOf(e.rcv)||dumezRe.test(e.rcv))continue;const p=provOf(e.rcv)||provOfAny(e.rcv);if(p&&j!=null){if(cls(e.note)==='out'){addQ(dzOut[p][j],e);outLines.push({...e,prov:p,mat:j,src,flow:'Kho tổng → CN',why:'QĐ khác'})}else{dz[p][j]+=e.qty;dzBy[p][src][j]+=e.qty;addQ(dzIn[p][j],e);dzLines.push({...e,prov:p,mat:j,src})}}continue}
   // hàng thu hồi chi nhánh chuyển về kho tổng
-  if(e.rcv&&jr!=null&&companyRe.test(e.rcv)&&!dumezRe.test(e.out)){const p=provOfAny(e.out);if(p){const d=mdRe.test(e.rcv)?'Madeline':'Dumez';if(cls(e.note)==='out'){addQ(rzOut[p][jr],e);outLines.push({...e,prov:p,mat:jr,flow:'CN → '+d})}else{rz[p][jr]+=e.qty;rzBy[p][d][jr]+=e.qty;rzLines.push({...e,prov:p,mat:jr,dest:d})}}continue}
+  if(e.rcv&&jr!=null&&companyRe.test(e.rcv)&&!dumezRe.test(e.out)){const p=provOfAny(e.out);if(p){const d=mdRe.test(e.rcv)?'Madeline':'Dumez';if(cls(e.note)==='out'){addQ(rzOut[p][jr],e);outLines.push({...e,prov:p,mat:jr,flow:'CN → '+d,why:'QĐ khác'})}else{rz[p][jr]+=e.qty;rzBy[p][d][jr]+=e.qty;rzLines.push({...e,prov:p,mat:jr,dest:d})}}continue}
   if(e.rcv)continue;
   const [site,how]=findSite(e);
-  if(!site){if(j!=null&&dcKeys.length&&hasDC(e.note))warns.outPlan.push(e);continue}
+  if(!site){if(j!=null&&!SITE_RE.test(e.cons)&&cls(e.note)==='in')warns.noSite.push(e);else if(j!=null&&dcKeys.length&&hasDC(e.note))warns.outPlan.push(e);continue}
   const i=siteIdx[site];siteSlips[i].add(e.px);if(how==='Diễn giải')warns.byNote.push({...e,site});
   if(j==null){const k=site+'|'+e.code;(warns.extraMat[k]=warns.extraMat[k]||{site,prov:plan.sites[i].prov,code:e.code,name:e.name,qty:0,px:new Set()});warns.extraMat[k].qty+=e.qty;warns.extraMat[k].px.add(e.px);continue}
-  if(cls(e.note)==='out'){addQ(dOut[i][j],e);outLines.push({...e,site,prov:plan.sites[i].prov,mat:j,flow:'Xuất ra trạm'});continue}
+  {const pre=preKH(e);if(pre||cls(e.note)==='out'){addQ(dOut[i][j],e);if(pre)dOut[i][j].dc.add('trước ngày KH');outLines.push({...e,site,prov:plan.sites[i].prov,mat:j,flow:'Xuất ra trạm',why:pre?'Trước ngày KH':'QĐ khác'});continue}}
   act[i][j]+=e.qty;addQ(dIn[i][j],e);slips[i][j].add(e.px);lines.push({...e,site,mat:j,how})}
  // Thu hồi từ trạm: phiếu nhập kho có mã công trình / diễn giải là trạm trong kế hoạch
  for(const e of imps){const jr=grpRec[e.code];if(jr==null)continue;
@@ -420,7 +476,14 @@ function analyze(plan,exps,cfg,imps){
   const dIn=destOf(e.out);if(dIn==='Dumez'||dIn==='Madeline'){const [st]=findSite(e);const p=provOfAny(e.rcv)||(st?plan.sites[siteIdx[st]].prov:'');if(p&&ctrIn[p]&&hasDC(e.note)){ctrIn[p][dIn][jr]+=e.qty;inLines.push({...e,site:'CN '+p+' → '+dIn,mat:jr,how:'Nhập tổng kho',dest:dIn,central:true})}continue}
   const [site,how]=findSite(e);
   if(!site){if(dcKeys.length&&hasDC(e.note))warns.inOut.push(e);continue}
-  const i=siteIdx[site],d=destOf(e.out),p=plan.sites[i].prov;if(cls(e.note)==='out'){addQ(dOut[i][jr],e);outLines.push({...e,site,prov:p,mat:jr,flow:'Thu hồi trạm → CN'});continue}addQ(dIn[i][jr],e);rcv[i][jr]+=e.qty;slips[i][jr].add(e.px);siteIn[i].add(e.px);if(inBy[p])inBy[p][d][jr]+=e.qty;inLines.push({...e,site,mat:jr,how,dest:d==='CN'?'CN '+(provOfAny(e.out)||p):d})}
+  const i=siteIdx[site],d=destOf(e.out),p=plan.sites[i].prov;{const pre=preKH(e);if(pre||cls(e.note)==='out'){addQ(dOut[i][jr],e);if(pre)dOut[i][jr].dc.add('trước ngày KH');outLines.push({...e,site,prov:p,mat:jr,flow:'Thu hồi trạm → CN',why:pre?'Trước ngày KH':'QĐ khác'});continue}}addQ(dIn[i][jr],e);rcv[i][jr]+=e.qty;slips[i][jr].add(e.px);siteIn[i].add(e.px);if(inBy[p])inBy[p][d][jr]+=e.qty;inLines.push({...e,site,mat:jr,how,dest:d==='CN'?'CN '+(provOfAny(e.out)||p):d})}
+ // ===== Suy luận theo số lượng: phiếu QĐ khác nhưng số lượng từng mã khớp đúng kế hoạch của trạm =====
+ const infer=[];{const G={};res0:for(const e of outLines){if(e.why!=='QĐ khác'||!e.site||!(e.flow==='Xuất ra trạm'||e.flow==='Thu hồi trạm → CN'))continue;const k=e.site+'|'+e.px;(G[k]=G[k]||{site:e.site,px:e.px,flow:e.flow,date:e.date,dc:dcList(e.note).join(', '),items:{},lines:[]});G[k].items[e.mat]=(G[k].items[e.mat]||0)+e.qty;G[k].lines.push(e)}
+  for(const g of Object.values(G)){const i=siteIdx[g.site],s=plan.sites[i],js=Object.keys(g.items).map(Number);const ok=js.filter(j=>s.q[j]>0&&Math.abs(g.items[j]-s.q[j])<1e-9);
+   const ratio=js.length?ok.length/js.length:0;if(!(ok.length>=2&&ratio>=0.8)&&!(js.length===1&&ok.length===1&&s.q[js[0]]>1))continue;
+   g.ratio=ratio;g.ok=ok.length;g.n=js.length;g.cmp=js.map(j=>({j,plan:s.q[j],qty:g.items[j]}));infer.push(g);
+   if(cfg.inferQty){for(const e of g.lines){const j=e.mat,rec=g.flow!=='Xuất ra trạm';dOut[i][j].q-=e.qty;(rec?rcv:act)[i][j]+=e.qty;dIn[i][j].q+=e.qty;dIn[i][j].dc.add('suy luận SL');slips[i][j].add(e.px);e.why='Suy luận SL';(rec?inLines:lines).push({...e,how:'Suy luận SL'})}}}
+  if(cfg.inferQty){for(let x=outLines.length-1;x>=0;x--)if(outLines[x].why==='Suy luận SL')outLines.splice(x,1)}}
  const st=(p,a,r)=>r?(a===0&&p>0?'Chưa thu':a<p?'Thu thiếu':a>p?'Thu thừa':'Đã thu đủ'):(a===0&&p>0?'Chưa xuất':a<p?'Thiếu':a>p?'Thừa':'Đủ');
  const sites=plan.sites.map((s,i)=>{
   const all=plan.mats.map((m,j)=>{const r=isRec(j),a=r?rcv[i][j]:act[i][j];return {j,rec:r,p:s.q[j],a,st:!s.q[j]&&!a&&dOut[i][j].q?'Ngoài KH':st(s.q[j],a,r),px:[...slips[i][j]],dcs:[...dIn[i][j].dc],ao:dOut[i][j].q,dcsOut:[...dOut[i][j].dc]}}).filter(x=>x.p>0||x.a>0||x.ao>0);
@@ -433,7 +496,7 @@ function analyze(plan,exps,cfg,imps){
   return {...s,idx:i,items,recItems,all,c,rc,status,recStatus,px:[...siteSlips[i]],pxIn:[...siteIn[i]]}});
  const planProv={};PROVS.forEach(p=>planProv[p]=Z());
  plan.sites.forEach(s=>{if(!planProv[s.prov])planProv[s.prov]=Z();s.q.forEach((q,j)=>planProv[s.prov][j]+=q)});
- return {sites,lines,inLines,warns,dz,dzBy,ktKeys:KTK,dzLines,rz,rzLines,planProv,inBy,rzBy,ctrIn,dzIn,dzOut,rzOut,outLines,dcKeys};
+ return {inferOn:!!cfg.inferQty,sites,lines,inLines,warns,dz,dzBy,ktKeys:KTK,dzLines,rz,rzLines,planProv,inBy,rzBy,ctrIn,dzIn,dzOut,rzOut,outLines,dcKeys,infer};
 }
 function consCode(cfg,s){return S(cfg.cons||'{SITE}').replace('{SITE}',s.code).replace('{NAME}',s.name)}
 function matCode(plan,j,choice){return choice[j]||plan.mats[j].codes[0]||''}
@@ -509,9 +572,14 @@ function reportAoa(plan,res){
  for(const e of res.warns.byNote)p5.push(['Phiếu thiếu mã công trình — nhận trạm qua diễn giải','',e.site,e.px,e.code,e.name,e.qty,e.note]);
  for(const k in res.warns.extraMat){const x=res.warns.extraMat[k];p5.push(['Vật tư ngoài danh mục kế hoạch xuất cho trạm KH',x.prov,x.site,[...x.px].join(', '),x.code,x.name,x.qty,''])}
  for(const e of res.warns.inOut)p5.push(['Phiếu nhập thu hồi theo QĐ nhưng trạm không có trong kế hoạch','',e.cons,e.px,e.code,e.name,e.qty,e.note]);
- const p8=[['Luồng','Tỉnh','Trạm','Số phiếu','Ngày','Mã hàng','Tên hàng','SL','QĐ ghi trên phiếu','Diễn giải']];
- for(const e of res.outLines)p8.push([e.flow,e.prov||'',e.site||'',e.px,e.date,e.code,e.name,e.qty,dcList(e.note).join(', '),e.note]);
+ const p8=[['Lý do','Luồng','Tỉnh','Trạm','Số phiếu','Ngày','Mã hàng','Tên hàng','SL','QĐ ghi trên phiếu','Diễn giải']];
+ for(const e of res.outLines)p8.push([e.why||'QĐ khác',e.flow,e.prov||'',e.site||'',e.px,e.date,e.code,e.name,e.qty,dcList(e.note).join(', '),e.note]);
  R['CanhBao']=p5;R['NgoaiKH_QDkhac']=p8;
+ const p9=[['Loại','Luồng','Tỉnh','Vật tư','Đã nhận','Đã xuất / đã chuyển','Còn tồn tại CN','Ngày nhận sớm nhất còn tồn','Số ngày','Phiếu còn tồn']];agingRows(plan,res).forEach(r=>p9.push([r.kind,r.flow,r.prov,r.name,r.got,r.used,r.pend,fmtD(r.oldest),r.age,r.px.join(', ')]));R['TonTaiCN_TuoiHang']=p9;
+ const p12=[['Chi nhánh','Loại','Kế hoạch / QĐ','Mã hàng','Tên hàng','Đã nhận','Đã xuất / chuyển','Còn tồn','Số phiếu còn tồn','Ngày xuất xuống CN','Số ngày tồn','Nguồn','QĐ trên phiếu','SL lô']];
+ tonCnRows(plan,res,res.cfg||{},res.planFile||'').forEach(r=>r.lots.forEach((l,x)=>p12.push([r.prov,r.kind,r.plan,r.codes,r.name,x?'':r.got,x?'':r.used,x?'':r.pend,l.px,l.date,l.age,l.src,l.dc,l.q])));R['TonCN_ChiTiet']=p12;
+ const p10=[['Số phiếu','Ngày','Kho xuất','Mã CT','Mã hàng','Tên hàng','SL','Diễn giải']];res.warns.noSite.forEach(e=>p10.push([e.px,e.date,e.out,e.cons,e.code,e.name,e.qty,e.note]));R['PhieuChuaKhopTram']=p10;
+ const p11=[['Trạm','Luồng','Số phiếu','Ngày','QĐ trên phiếu','Số mã khớp / số mã trên phiếu','Chi tiết (KH → phiếu)','Đã tính vào KH?']];(res.infer||[]).forEach(g=>p11.push([g.site,g.flow,g.px,g.date,g.dc,g.ok+'/'+g.n,g.cmp.map(x=>plan.mats[x.j].name+': '+x.plan+' → '+x.qty).join(' | '),res.inferOn?'Có':'Chưa (chờ xác nhận)']));R['SuyLuan_SoLuong']=p11;
  return R;
 }
 function controlBook(plan,res){const R=reportAoa(plan,res),wb=XLSX.utils.book_new();for(const k in R){const ws=XLSX.utils.aoa_to_sheet(R[k]);ws['!cols']=R[k][0].map((h,i)=>({wch:i<4?14:Math.min(60,Math.max(10,String(h).length+4))}));XLSX.utils.book_append_sheet(wb,ws,k)}return wb}
@@ -525,7 +593,7 @@ function packData(plan,exps,choice,meta,imps){imps=imps||[];
  const keepI=imps.filter(e=>codes.has(e.code));
  const names={};keep.concat(keepI).forEach(e=>{if(!names[e.code])names[e.code]=e.name});
  const stock={},stockRot={},pn={};codes.forEach(c=>{if(plan.stock[c]!=null)stock[c]=plan.stock[c];if(plan.stockRot&&plan.stockRot[c]!=null)stockRot[c]=plan.stockRot[c];if(plan.names[c])pn[c]=plan.names[c]});
- return {v:1,meta,choice,plan:{sheet:plan.sheet,mats:plan.mats,sites:plan.sites.map(s=>[s.prov,s.pos,s.name,s.code,s.q]),stock,stockRot,stockInfo:plan.stockInfo||{},names:pn},names,exps:keep.map(e=>EXF.map(k=>e[k])),imps:keepI.map(e=>EXF.map(k=>e[k]))};
+ return {v:1,meta,choice,plan:{sheet:plan.sheet,dcs:plan.dcs||[],mats:plan.mats,sites:plan.sites.map(s=>[s.prov,s.pos,s.name,s.code,s.q]),stock,stockRot,stockInfo:plan.stockInfo||{},names:pn},names,exps:keep.map(e=>EXF.map(k=>e[k])),imps:keepI.map(e=>EXF.map(k=>e[k]))};
 }
 function unpackData(d){
  const plan={stockRot:{},stockInfo:{},...d.plan,sites:d.plan.sites.map(a=>({prov:a[0],pos:a[1],name:a[2],code:a[3],q:a[4]}))};
@@ -533,6 +601,44 @@ function unpackData(d){
  const imps=(d.imps||[]).map(a=>{const e={};EXF.forEach((k,i)=>e[k]=a[i]);e.name=d.names[e.code]||'';return e});
  return {plan,exps,imps,choice:d.choice||{},meta:d.meta||{}};
 }
+
+// ===== Tuổi hàng tồn tại chi nhánh (FIFO: hàng về trước xuất trước) =====
+function parseDate(s){const m=S(s).match(/(\d{1,2})\/(\d{1,2})\/(\d{4})/);return m?new Date(+m[3],+m[2]-1,+m[1]):null}
+function fifo(lines,consumed,today){const L=lines.map(l=>({d:parseDate(l.date),q:l.qty,px:l.px,note:l.note,src:l.src,code:l.code})).filter(l=>l.d).sort((a,b)=>a.d-b.d);let c=consumed,rest=[];
+ for(const l of L){if(c>=l.q){c-=l.q;continue}rest.push({...l,q:l.q-c});c=0}
+ const oldest=rest.length?rest[0].d:null;return {oldest,age:oldest?Math.floor((today-oldest)/864e5):0,rest}}
+const fmtD=d=>d?`${String(d.getDate()).padStart(2,'0')}/${String(d.getMonth()+1).padStart(2,'0')}/${d.getFullYear()}`:'';
+function agingRows(plan,res,today){today=today||new Date();const out=[];
+ for(const p of PROVS){if(!res.planProv[p])continue;plan.mats.forEach((m,j)=>{
+  if(!m.rec){const got=res.dz[p][j];if(!got)return;let ex=0;res.sites.forEach(s=>{if(s.prov===p){const it=s.items.find(x=>x.j===j);if(it)ex+=it.a}});
+   const pend=Math.max(0,got-ex);if(!pend)return;const f=fifo(res.dzLines.filter(e=>e.prov===p&&e.mat===j),ex,today);
+   out.push({kind:'Lắp đặt',flow:'Kho tổng → CN chưa xuất ra trạm',prov:p,j,name:m.name,got,used:ex,pend,oldest:f.oldest,age:f.age,px:[...new Set(f.rest.map(r=>r.px))]})}
+  else{const L=res.inLines.filter(e=>!e.central&&e.mat===j&&res.sites.find(s=>s.code===e.site&&s.prov===p));const got=L.reduce((a,e)=>a+e.qty,0);if(!got)return;
+   const mv=res.rzBy[p].Dumez[j]+res.rzBy[p].Madeline[j],pend=Math.max(0,got-mv);if(!pend)return;const f=fifo(L,mv,today);
+   out.push({kind:'Thu hồi',flow:'Thu hồi tại CN chưa chuyển về tổng kho',prov:p,j,name:m.name,got,used:mv,pend,oldest:f.oldest,age:f.age,px:[...new Set(f.rest.map(r=>r.px))]})}})}
+ return out.sort((a,b)=>b.age-a.age)}
+
+// ===== Báo cáo hàng tồn tại chi nhánh: từng mặt hàng, theo kế hoạch / QĐ, số ngày tính từ ngày kho tổng xuất xuống CN =====
+function tonCnRows(plan,res,cfg,planFile,today){today=today||new Date();const pn=S(planFile).replace(/\.[a-z0-9]+$/i,'').replace(/^[0-9a-f]{8}-/i,'').replace(/^20\d{6}[_-]?(\d{2}-\d{2}[_-]?)?/,'').replace(/_/g,' ').trim(),out=[],kp='KH '+(pn||'hiện tại')+(cfg&&cfg.dc?' · QĐ '+cfg.dc:'');
+ const push=(o,f)=>{const lots=f.rest.map(r=>({px:r.px,date:fmtD(r.d),q:r.q,age:Math.floor((today-r.d)/864e5),src:r.src||'',dc:dcList(r.note).join(', ')}));
+  const dcs=[...new Set(lots.map(l=>l.dc).filter(Boolean))].join(', ');out.push({...o,oldest:f.oldest,age:f.age,lots,dcs,codes:[...new Set(f.rest.map(r=>r.code).filter(Boolean))].join(', ')})};
+ for(const p of PROVS){plan.mats.forEach((m,j)=>{
+  if(!m.rec&&res.planProv[p]){const L=res.dzLines.filter(e=>e.prov===p&&e.mat===j),got=L.reduce((a,e)=>a+e.qty,0);if(got){let ex=0;res.sites.forEach(s=>{if(s.prov===p){const it=s.items.find(x=>x.j===j);if(it)ex+=it.a}});
+   const pend=Math.max(0,got-ex);if(pend){const f=fifo(L,ex,today);push({kind:'Lắp đặt',plan:kp,prov:p,j,name:m.name,got,used:ex,pend,from:'Ngày kho tổng xuất xuống CN'},f)}}}
+  // Ngoài kế hoạch: nhận từ kho tổng theo QĐ khác, trừ phần đã xuất ra trạm cùng QĐ
+  const O=res.outLines.filter(e=>e.prov===p&&e.mat===j&&e.flow==='Kho tổng → CN'),G={};O.forEach(e=>{const k=dcList(e.note).join(', ')||'QĐ khác';(G[k]=G[k]||[]).push(e)});
+  for(const [k,L] of Object.entries(G)){const got=L.reduce((a,e)=>a+e.qty,0),used=res.outLines.filter(e=>e.prov===p&&e.mat===j&&e.flow==='Xuất ra trạm'&&(dcList(e.note).join(', ')||'QĐ khác')===k).reduce((a,e)=>a+e.qty,0),pend=Math.max(0,got-used);
+   if(pend)push({kind:'Ngoài KH',plan:'QĐ '+k,prov:p,j,name:m.name,got,used,pend,from:'Ngày kho tổng xuất xuống CN'},fifo(L,used,today))}
+  if(m.rec&&res.planProv[p]){const L=res.inLines.filter(e=>!e.central&&e.mat===j&&res.sites.find(s=>s.code===e.site&&s.prov===p)),got=L.reduce((a,e)=>a+e.qty,0);if(got){const mv=res.rzBy[p].Dumez[j]+res.rzBy[p].Madeline[j],pend=Math.max(0,got-mv);
+   if(pend)push({kind:'Thu hồi',plan:kp,prov:p,j,name:m.name,got,used:mv,pend,from:'Ngày CN nhận thu hồi từ trạm'},fifo(L,mv,today))}}})}
+ return out.sort((a,b)=>b.age-a.age)}
+function ageBucket(a,w,b){return a>b?'bad':a>w?'warn':'ok'}
+
+// Ngày kế hoạch từ tên file "20261203_14-29_Annex…" → "2026-12-03"
+function planDateFromName(n){const m=S(n).match(/(20\d{2})[-_.]?(\d{2})[-_.]?(\d{2})/);if(!m||+m[2]>12||+m[3]>31)return '';return `${m[1]}-${m[2]}-${m[3]}`}
+// Tồn kho: đọc mọi sheet tồn trong 1 file (có thể có cả NEW và ROT)
+function parseStockAll(wb,fileName){const out=[];for(const n of wb.SheetNames){const r=XLSX.utils.sheet_to_json(wb.Sheets[n],{header:1,defval:'',raw:true});const p=parseStockRows(r);if(!p||!Object.keys(p.stock).length)continue;
+ let k=/ROT/i.test(p.wh)||/rot/i.test(n)?'rot':/NEW/i.test(p.wh)||/new/i.test(n)?'new':'';if(!k){const f=S(fileName).toLowerCase();k=/rot|reuse/.test(f)?'rot':'new'}out.push({...p,sheet:n,kind:k})}return out}
 
 </script>
 <script>
@@ -570,9 +676,9 @@ chPass:['Đổi mật khẩu','Change password','Chanje modpas'],oldPass:['Mật
 roleHint:['admin: nạp dữ liệu, cấu hình, quản lý tài khoản. user: xem, tải file YC và báo cáo.','admin: load data, settings, accounts. user: view and download requests and reports.','admin: tout; user: gade ak telechaje'],
 online:['Đã kết nối Google Sheet','Connected to Google Sheet','Konekte'],offline:['Chế độ offline (máy này)','Offline mode (this device)','Mòd offline'],
 w1:['Xuất ra trạm vượt kế hoạch','Site exports above plan','Twòp nan sit'],w2:['Kho tổng chuyển về CN vượt kế hoạch','Central → branch above plan','Twòp Dumez → branch'],w3:['Phiếu theo QĐ nhưng trạm không thuộc kế hoạch','Decision slips for sites outside this plan','Sit pa nan plan'],w4:['Phiếu thiếu mã công trình (nhận trạm qua diễn giải)','Slips missing construction code','Fich san kòd chantye'],w5:['Vật tư ngoài danh mục kế hoạch xuất cho trạm','Non-plan materials sent to plan sites','Materyèl pa nan plan'],w6:['Tồn kho tổng không đủ cho YC Dumez','Central stock below request','Stòk pa ase'],
-fStock:['③ Tồn kho NEW / ROT','③ NEW / ROT stock','③ Stòk NEW / ROT'],fStockHint:['Báo cáo "DETAIL STATISTIC MATERIAL IN WAREHOUSE". Tool tự nhận kho theo tiêu đề (NATCOM_NEW / NATCOM_ROTATIONAL1). Mỗi lần import, tồn kho được lưu ngay lên Google Sheet và thay thế bản cũ.','"DETAIL STATISTIC MATERIAL IN WAREHOUSE" report. Warehouse detected from the title. Each import is saved to Google Sheet immediately, replacing the previous one.','Rapò stòk; chak enpò ranplase ansyen an sou Google Sheet.'],nKt:['Kho tổng → CN','Central → branch','Santral → branch'],sub_kt:['Hàng xuất từ Dumez / Madeline xuống chi nhánh so với kế hoạch','Central (Dumez / Madeline) to branch transfers vs plan','Transfè santral → branch vs plan'],ktSrcL:['Nguồn','Source','Sous'],searchKt:['Tìm vật tư / số phiếu…','Search material / slip…','Chèche…'],dlKt:['Tải báo cáo kho tổng → CN (.xlsx)','Download central → branch report (.xlsx)','Telechaje rapò'],ktHint:['So sánh phiếu xuất từ Dumez, Dumez Reuse, Madeline NEW, Madeline ROT xuống kho chi nhánh (kho CN mới và kho thu hồi CN) với tổng kế hoạch lắp đặt của từng tỉnh. Lọc theo từ khoá QĐ ở trang Dữ liệu. Bấm một dòng để xem từng phiếu.','Compares slips from Dumez, Dumez Reuse, Madeline NEW and Madeline ROT to branch warehouses (new and reuse) against each branch plan total. Filtered by the decision keyword. Click a row to see the slips.','Konpare fich yo ak plan an.'],ktProv:['Tiến độ chuyển hàng theo chi nhánh','Transfer progress by branch','Pwogrè pa branch'],ktDone:['Tổng đã chuyển','Total sent','Total voye'],ktDiff:['Chênh lệch','Difference','Diferans'],stCC:['Chưa chuyển','Not sent','Poko voye'],
+fStock:['③ Tồn kho NEW / ROT','③ NEW / ROT stock','③ Stòk NEW / ROT'],fStockHint:['Báo cáo "DETAIL STATISTIC MATERIAL IN WAREHOUSE". Tool tự nhận kho theo tiêu đề (NATCOM_NEW / NATCOM_ROTATIONAL1). Mỗi lần import, tồn kho được lưu ngay lên Google Sheet và thay thế bản cũ.','"DETAIL STATISTIC MATERIAL IN WAREHOUSE" report. Warehouse detected from the title. Each import is saved to Google Sheet immediately, replacing the previous one.','Rapò stòk; chak enpò ranplase ansyen an sou Google Sheet.'],nCn:['Chi nhánh','Branches','Branch'],nTon:['Hàng tồn chi nhánh','Branch stock ageing','Stòk branch'],sub_ton:['Hàng còn tồn tại chi nhánh: bao nhiêu ngày, thuộc kế hoạch / QĐ nào, chi tiết từng mặt hàng','Stock remaining at branches: days held, plan / decision, item details','Stòk ki rete nan branch'],nRep:['Báo cáo điều hành','Management report','Rapò jesyon'],sub_cn:['Việc cần xử lý của từng chi nhánh — gửi WhatsApp','Action list per branch — send by WhatsApp','Travay pou chak branch'],sub_rep:['Báo cáo tình hình theo mẫu Phòng QLTS — in / lưu PDF / Word','Status report — print / PDF / Word','Rapò — enprime'],nKt:['Kho tổng → CN','Central → branch','Santral → branch'],sub_kt:['Hàng xuất từ Dumez / Madeline xuống chi nhánh so với kế hoạch','Central (Dumez / Madeline) to branch transfers vs plan','Transfè santral → branch vs plan'],ktSrcL:['Nguồn','Source','Sous'],searchKt:['Tìm vật tư / số phiếu…','Search material / slip…','Chèche…'],dlKt:['Tải báo cáo kho tổng → CN (.xlsx)','Download central → branch report (.xlsx)','Telechaje rapò'],ktHint:['So sánh phiếu xuất từ Dumez, Dumez Reuse, Madeline NEW, Madeline ROT xuống kho chi nhánh (kho CN mới và kho thu hồi CN) với tổng kế hoạch lắp đặt của từng tỉnh. Lọc theo từ khoá QĐ ở trang Dữ liệu. Bấm một dòng để xem từng phiếu.','Compares slips from Dumez, Dumez Reuse, Madeline NEW and Madeline ROT to branch warehouses (new and reuse) against each branch plan total. Filtered by the decision keyword. Click a row to see the slips.','Konpare fich yo ak plan an.'],ktProv:['Tiến độ chuyển hàng theo chi nhánh','Transfer progress by branch','Pwogrè pa branch'],ktDone:['Tổng đã chuyển','Total sent','Total voye'],ktDiff:['Chênh lệch','Difference','Diferans'],stCC:['Chưa chuyển','Not sent','Poko voye'],
 fExpHint2:['2 file riêng: kho NEW và kho ROT. Nạp lại ô nào thì chỉ thay dữ liệu ô đó.','Two files: NEW and ROT warehouses. Re-loading one box replaces only that box.','2 fichye: NEW ak ROT.'],exNew:['Tổng xuất kho NEW','Goods issued – NEW','Soti NEW'],exRot:['Tổng xuất kho ROT','Goods issued – ROT','Soti ROT'],clr:['Xoá','Clear','Efase'],
-fImp:['②b File tổng nhập (Import_Summary)','②b Goods received (Import_Summary)','②b Machandiz ki antre'],fImpHint:['Đối chiếu phần THU HỒI (cột Recall / REMOVE trong kế hoạch) với phiếu nhập kho từ trạm. Chọn được nhiều file.','Checks the RECALL part of the plan against goods-received slips from sites. Several files allowed.','Konpare rekiperasyon ak fich antre.'],clrImp:['Xoá các file tổng nhập đã nạp','Clear loaded import files','Efase fichye yo'],tAdd:['Lắp đặt','Install','Enstalasyon'],tRec:['Thu hồi','Recall','Rekiperasyon'],recTitle:['Thu hồi theo chi nhánh','Recall by branch','Rekiperasyon pa branch'],hRecPlan:['KH thu hồi','Recall plan','Plan'],hRecIn:['Đã nhập kho CN','Received at branch','Resevwa'],hRecLeft:['Còn phải thu','Remaining','Rès'],hRecDz:['Đã chuyển kho tổng','Sent to central','Voye santral'],hRec:['Thu hồi','Recall','Rekiperasyon'],rcAll:['Thu hồi: tất cả','Recall: all','Rekiperasyon: tout'],kRec:['Trạm đã thu hồi đủ','Sites fully recalled','Sit fini'],w7:['Thu hồi vượt kế hoạch','Recall above plan','Twòp rekiperasyon'],w9:['Ngoài kế hoạch — phiếu ghi QĐ khác QĐ đang theo dõi','Outside plan — slips under another decision','Deyò plan'],w8:['Phiếu nhập thu hồi theo QĐ nhưng trạm không thuộc kế hoạch','Recall slips for sites outside the plan','Fich pa nan plan'],
+fImp:['②b File tổng nhập (Import_Summary)','②b Goods received (Import_Summary)','②b Machandiz ki antre'],fImpHint:['Đối chiếu phần THU HỒI (cột Recall / REMOVE trong kế hoạch) với phiếu nhập kho từ trạm. Chọn được nhiều file.','Checks the RECALL part of the plan against goods-received slips from sites. Several files allowed.','Konpare rekiperasyon ak fich antre.'],clrImp:['Xoá các file tổng nhập đã nạp','Clear loaded import files','Efase fichye yo'],tAdd:['Lắp đặt','Install','Enstalasyon'],tRec:['Thu hồi','Recall','Rekiperasyon'],recTitle:['Thu hồi theo chi nhánh','Recall by branch','Rekiperasyon pa branch'],hRecPlan:['KH thu hồi','Recall plan','Plan'],hRecIn:['Đã nhập kho CN','Received at branch','Resevwa'],hRecLeft:['Còn phải thu','Remaining','Rès'],hRecDz:['Đã chuyển kho tổng','Sent to central','Voye santral'],hRec:['Thu hồi','Recall','Rekiperasyon'],rcAll:['Thu hồi: tất cả','Recall: all','Rekiperasyon: tout'],kRec:['Trạm đã thu hồi đủ','Sites fully recalled','Sit fini'],w7:['Thu hồi vượt kế hoạch','Recall above plan','Twòp rekiperasyon'],w9:['Ngoài kế hoạch — phiếu ghi QĐ khác hoặc ra/thu trạm trước ngày kế hoạch','Outside plan — slips under another decision','Deyò plan'],w8:['Phiếu nhập thu hồi theo QĐ nhưng trạm không thuộc kế hoạch','Recall slips for sites outside the plan','Fich pa nan plan'],
 hEnough:['Đủ / thiếu hàng','Stock vs plan','Ase / manke'],enough:['Đủ hàng','Enough','Ase'],lack:['Thiếu','Short','Manke'],hStockRot:['Tồn ROT','ROT stock','Stòk ROT'],hSrc:['Kho xuất YC','Request source','Sous'],cRot:['Mã kho ROT','ROT warehouse code','Kòd ROT'],cRotName:['Tên kho ROT trong tổng xuất (regex)','ROT name in export (regex)','Non ROT'],srcAuto:['Tự động: NEW trước, thiếu lấy ROT','Auto: NEW first, then ROT','Oto: NEW anvan, apre ROT'],srcNew:['Chỉ NEW','NEW only','NEW sèlman'],srcRot:['Chỉ ROT','ROT only','ROT sèlman'],incShort:['Đưa cả phần thiếu tồn vào file','Include quantities above stock','Mete kantite ki manke'],
 saved:['Đã lưu lên Google Sheet','Saved to Google Sheet','Sove'],dataAt:['Dữ liệu cập nhật','Data updated','Done mete ajou'],
 };
@@ -620,12 +726,12 @@ async function enter(){
 /* ---------- navigation ---------- */
 function setTitle(){const b=$(`#nav button[data-p="${page}"] span`);$('#pTitle').textContent=b?b.textContent:'';$('#pSub').textContent=t('sub_'+page);
  $('#dataInfo').textContent=meta&&meta.savedAt?`${t('dataAt')}: ${meta.savedAt}${meta.by?' · '+meta.by:''}`:''}
-function go(p){page=p;$$('#nav button').forEach(b=>b.classList.toggle('on',b.dataset.p===p));$$('main>section').forEach(s=>s.hidden=s.id!=='p-'+p);setTitle();if(p==='users')loadUsers();try{history.replaceState(null,'','#'+p)}catch(e){}}
+function go(p){page=p;if(p==='rep')setTimeout(renderRep,0);$$('#nav button').forEach(b=>b.classList.toggle('on',b.dataset.p===p));$$('main>section').forEach(s=>s.hidden=s.id!=='p-'+p);setTitle();if(p==='users')loadUsers();try{history.replaceState(null,'','#'+p)}catch(e){}}
 $('#nav').onclick=e=>{const b=e.target.closest('button');if(b)go(b.dataset.p)};
 
 /* ---------- config ---------- */
-function renderCfg(){if(!cfg)return;['#cDumez','#cDumezName','#cCons','#cDC','#cRot','#cRotName'].forEach(s=>$(s).disabled=!isAdmin());cfg.ktSrc={...DEF_CFG.ktSrc,...(cfg.ktSrc||{})};$$('[data-kt]').forEach(i=>{i.value=cfg.ktSrc[i.dataset.kt]||'';i.disabled=!isAdmin()});$('#cDumez').value=cfg.dumez;$('#dShort').checked=!!cfg.incShort;$('#cRot').value=cfg.rot||'';$('#cRotName').value=cfg.rotName||'';$('#cDumezName').value=cfg.dumezName;$('#cCons').value=cfg.cons;$('#cDC').value=cfg.dc;
- $('#cfgBody').innerHTML=PROVS.map(p=>`<tr><td><b>${p}</b></td>${['wh','grp','empD','empS','re'].map(k=>`<td><input type="text" data-p="${p}" data-k="${k}" value="${esc(cfg.prov[p][k])}" ${isAdmin()?'':'disabled'}></td>`).join('')}</tr>`).join('')}
+function renderCfg(){if(!cfg)return;['#cDumez','#cDumezName','#cCons','#cDC','#cRot','#cRotName','#cAgeW','#cAgeB','#cPlanD','#cInfer'].forEach(s=>$(s).disabled=!isAdmin());$('#cInfer').checked=!!cfg.inferQty;renderDcBox();$('#cPlanD').value=cfg.planDate||'';$('#cAgeW').value=cfg.ageWarn??15;$('#cAgeB').value=cfg.ageBad??30;cfg.ktSrc={...DEF_CFG.ktSrc,...(cfg.ktSrc||{})};$$('[data-kt]').forEach(i=>{i.value=cfg.ktSrc[i.dataset.kt]||'';i.disabled=!isAdmin()});$('#cDumez').value=cfg.dumez;$('#dShort').checked=!!cfg.incShort;$('#cRot').value=cfg.rot||'';$('#cRotName').value=cfg.rotName||'';$('#cDumezName').value=cfg.dumezName;$('#cCons').value=cfg.cons;$('#cDC').value=cfg.dc;
+ $('#cfgBody').innerHTML=PROVS.map(p=>`<tr><td><b>${p}</b></td>${['wh','grp','empD','empS','re','wa'].map(k=>`<td><input type="text" data-p="${p}" data-k="${k}" value="${esc(cfg.prov[p][k])}" ${isAdmin()?'':'disabled'}></td>`).join('')}</tr>`).join('')}
 let cfgDirty=false;
 function cfgChanged(){cfgDirty=true;if(!ONLINE)store.set('cfg',cfg);recalc();$('#saveMsg').textContent='• đang chờ tự lưu…';scheduleSave()}
 let saveT=null,saving=false,again=false;
@@ -643,18 +749,21 @@ document.addEventListener('change',e=>{const x=e.target;
  if(x.dataset.p&&x.dataset.k){cfg.prov[x.dataset.p][x.dataset.k]=x.value.trim();cfgChanged()}
  else if(['cDumez','cDumezName','cCons','cDC','cRot','cRotName'].includes(x.id)){cfg[{cDumez:'dumez',cDumezName:'dumezName',cCons:'cons',cDC:'dc',cRot:'rot',cRotName:'rotName'}[x.id]]=x.value.trim();cfgChanged()}
  else if(x.dataset.mat!=null){choice[x.dataset.mat]=x.value;cfgChanged()}
+ else if(x.id==='cInfer'){cfg.inferQty=x.checked;cfgChanged()}
+ else if(x.id==='cPlanD'){cfg.planDate=x.value;cfgChanged()}
+ else if(x.id==='cAgeW'||x.id==='cAgeB'){cfg[x.id==='cAgeW'?'ageWarn':'ageBad']=Math.max(1,num(x.value));cfgChanged()}
  else if(x.dataset.kt){cfg.ktSrc={...DEF_CFG.ktSrc,...(cfg.ktSrc||{})};cfg.ktSrc[x.dataset.kt]=x.value.trim();cfgChanged()}
  else if(x.dataset.rec!=null){plan.mats[+x.dataset.rec].rec=x.value==='1';cfgChanged()}
  else if(x.dataset.src!=null){cfg.src=cfg.src||{};cfg.src[x.dataset.src]=x.value;cfgChanged()}
  else if(x.dataset.dk){dOver[x.dataset.dk]=Math.max(0,num(x.value));renderDumez()}
  else if(x.id==='dShort'){cfg.incShort=x.checked;renderDumez()}else if(x.id==='dMode'){dOver={};renderDumez()}else if(x.id==='dProv')renderDumez();
- else if(['sMode','sProv'].includes(x.id))renderSite();else if(['kProv','kSrc'].includes(x.id))renderKt();else if(x.id==='cProv')renderCtl()});
+ else if(['sMode','sProv'].includes(x.id))renderSite();else if(['kProv','kSrc'].includes(x.id))renderKt();else if(x.id==='cnProv'){$('#cnMsg').dataset.edited='';renderCn()}else if(x.id==='cProv')renderCtl()});
 $('#cfgReset').onclick=()=>{initCfg(null);renderCfg();cfgChanged()};
 
 /* ---------- files ---------- */
 const readWb=f=>f.arrayBuffer().then(b=>XLSX.read(b,{type:'array'}));
 $('#fPlan').onchange=async e=>{const f=e.target.files[0];if(!f)return;busy('Đang đọc '+f.name+'…');
- try{plan=parsePlan(await readWb(f));meta.planFile=f.name;applyStock();
+ try{plan=parsePlan(await readWb(f));meta.planFile=f.name;{const pd=planDateFromName(f.name);if(pd){cfg.planDate=pd;renderCfg();toast('Ngày kế hoạch lấy từ tên file: '+pd.split('-').reverse().join('/')+' — sửa được ở phần cấu hình')}}applyStock();if(plan.dcs&&plan.dcs.length&&!cfg.dc)toast('File kế hoạch ghi QĐ: '+plan.dcs.join(', ')+' — bấm "Theo dõi QĐ này" ở phần cấu hình nếu đúng');
   plan.mats.forEach((m,j)=>{if(!choice[j]||!m.codes.includes(choice[j]))choice[j]=m.codes.slice().sort((a,b)=>(plan.stock[b]||0)-(plan.stock[a]||0))[0]||''});
   $('#sPlan').innerHTML=`✔ <b>${esc(f.name)}</b> — ${plan.sites.length} trạm · ${plan.mats.length} nhóm vật tư · tồn ${Object.keys(plan.stock).length} mã`;$('#dPlan').classList.add('ok');cfgChanged()}
  catch(err){$('#sPlan').textContent='✖ '+err.message;toast(err.message,true)}finally{busy();e.target.value=''}};
@@ -667,8 +776,12 @@ async function importExp(fs,k){const lists=[],names=[],msgs=[];
  exps=exps.filter(e=>(e.k||'new')!==k).concat(mergeExports(lists));
  if(!meta.expFiles||Array.isArray(meta.expFiles))meta.expFiles={new:Array.isArray(meta.expFiles)?meta.expFiles:[],rot:[]};meta.expFiles[k]=names;
  exNames={};exps.concat(imps).forEach(x=>{if(!exNames[x.code])exNames[x.code]=x.name});renderExpInfo();toast(`Đã nạp tổng xuất ${k.toUpperCase()}: ${lists.reduce((a,l)=>a+l.length,0)} dòng`);cfgChanged()}
-$('#fExpNew').onchange=e=>{const fs=[...e.target.files];e.target.value='';if(fs.length)importExp(fs,'new')};
-$('#fExpRot').onchange=e=>{const fs=[...e.target.files];e.target.value='';if(fs.length)importExp(fs,'rot')};
+$('#fExpAll').onchange=async e=>{const fs=[...e.target.files];e.target.value='';if(!fs.length)return;const by={new:[],rot:[]},names={new:[],rot:[]},err=[];
+ for(const f of fs){busy('Đang đọc '+f.name+'…');try{const L=parseExport(await readWb(f),f.name),k=detectExpKind(L,f.name);L.forEach(x=>x.k=k);by[k].push(L);names[k].push(f.name)}catch(x){err.push(x.message)}}
+ busy();if(err.length)toast(err.join(' · '),true);
+ if(!meta.expFiles||Array.isArray(meta.expFiles))meta.expFiles={new:Array.isArray(meta.expFiles)?meta.expFiles:[],rot:[]};
+ const msg=[];for(const k of ['new','rot']){if(!by[k].length)continue;exps=exps.filter(x=>(x.k||'new')!==k).concat(mergeExports(by[k]));meta.expFiles[k]=names[k];msg.push(`${k.toUpperCase()}: ${names[k].join(', ')}`)}
+ if(!msg.length)return;exNames={};exps.concat(imps).forEach(x=>{if(!exNames[x.code])exNames[x.code]=x.name});renderExpInfo();toast('Đã nhận tổng xuất — '+msg.join(' · '));cfgChanged()};
 document.addEventListener('click',e=>{const b=e.target.closest('[data-clr]');if(!b||!isAdmin())return;const k=b.dataset.clr;exps=exps.filter(x=>(x.k||'new')!==k);if(meta.expFiles&&!Array.isArray(meta.expFiles))meta.expFiles[k]=[];renderExpInfo();cfgChanged()});
 $('#fImp').onchange=async e=>{const fs=[...e.target.files];if(!fs.length)return;const msgs=[];
  for(const f of fs){busy('Đang đọc '+f.name+'…');try{const L=parseImport(await readWb(f),f.name);impLists.push(L);impFiles.push(f.name);msgs.push(`✔ ${esc(f.name)}: ${L.length} dòng`)}catch(err){msgs.push('✖ '+esc(err.message))}}
@@ -693,15 +806,22 @@ async function importStock(f,slot){busy('Đang đọc '+f.name+'…');
   busy('Đang lưu tồn '+kind.toUpperCase()+' lên Google Sheet…');const j=await api('saveStock',{kind,info,rows});
   const d=new Date();info.savedAt=`${String(d.getDate()).padStart(2,'0')}/${String(d.getMonth()+1).padStart(2,'0')}/${d.getFullYear()} ${String(d.getHours()).padStart(2,'0')}:${String(d.getMinutes()).padStart(2,'0')}`;info.by=session.user.username;renderStockInfo();toast(`Đã lưu tồn ${kind.toUpperCase()} (${rows.length} mã) lên Google Sheet`)}
  catch(err){toast(err.message,true)}finally{busy()}}
-$('#fStNew').onchange=e=>{const f=e.target.files[0];if(f)importStock(f,'new');e.target.value=''};
-$('#fStRot').onchange=e=>{const f=e.target.files[0];if(f)importStock(f,'rot');e.target.value=''};
+$('#fStAll').onchange=async e=>{const fs=[...e.target.files];e.target.value='';for(const f of fs)await importStockFile(f)};
+async function importStockFile(f){busy('Đang đọc '+f.name+'…');
+ try{const P=parseStockAll(await readWb(f),f.name);if(!P.length)throw new Error(f.name+': không thấy báo cáo tồn chi tiết (cột "Code")');
+  for(const p of P){const kind=p.kind,info={file:f.name+(P.length>1?' · '+p.sheet:''),date:p.date,wh:p.wh};stk[kind]={info,stock:p.stock,names:p.names};applyStock();recalc();renderStockInfo();
+   const rows=Object.keys({...p.stock,...p.bad}).map(c=>[c,p.names[c]||'',p.stock[c]||0,p.bad[c]||0]);
+   if(!ONLINE){store.set('stk',stk);toast(`Đã nhận tồn ${kind.toUpperCase()} (${rows.length} mã)`);continue}
+   busy('Đang lưu tồn '+kind.toUpperCase()+' lên Google Sheet…');await api('saveStock',{kind,info,rows});
+   const d=new Date();info.savedAt=`${String(d.getDate()).padStart(2,'0')}/${String(d.getMonth()+1).padStart(2,'0')}/${d.getFullYear()} ${String(d.getHours()).padStart(2,'0')}:${String(d.getMinutes()).padStart(2,'0')}`;info.by=session.user.username;renderStockInfo();toast(`Đã lưu tồn ${kind.toUpperCase()} (${rows.length} mã) lên Google Sheet`)}}
+ catch(err){toast(err.message,true)}finally{busy()}}
 const rowsToStk=o=>{if(!o||!o.rows||!o.rows.length)return null;const stock={},names={};o.rows.forEach(r=>{const c=normCode(r[0]);stock[c]=num(r[2]);names[c]=r[1]});return {info:o.info||{},stock,names}};
 
 $('#saveSheet').onclick=()=>{clearTimeout(saveT);doSave(false)};
 /* ---------- analysis & render ---------- */
 function provOpts(sel){const v=sel.value;sel.innerHTML=`<option value="">${t('all')}</option>`+PROVS.map(p=>`<option ${p===v?'selected':''}>${p}</option>`).join('')}
-function recalc(){res=plan&&cfg?analyze(plan,exps,cfg,imps):null;renderAll()}
-function renderAll(){if(!cfg)return;['#dProv','#sProv','#cProv','#kProv'].forEach(s=>provOpts($(s)));renderMats();renderDash();renderDumez();renderKt();renderSite();renderCtl();renderWarn();renderHist()}
+function recalc(){res=plan&&cfg?analyze(plan,exps,cfg,imps):null;if(res){res.cfg=cfg;res.planFile=meta.planFile||''}renderAll()}
+function renderAll(){if(!cfg)return;['#dProv','#sProv','#cProv','#kProv'].forEach(s=>provOpts($(s)));renderMats();renderDash();renderDumez();renderKt();renderAging();renderTon();renderSite();renderCtl();renderCn();renderNs();if(page==='rep')renderRep();renderWarn();renderHist()}
 const COL={'Hoàn thành':'var(--ok)','Đang thiếu':'var(--warn)','Chưa xuất':'var(--bad)','Có thừa':'var(--info)'};
 const STK={'Hoàn thành':'stHT','Đang thiếu':'stDT','Chưa xuất':'stCX','Có thừa':'stCT','Đủ':'stDu','Thiếu':'stThieu','Thừa':'stThua'};
 const CLS={'Ngoài KH':'s-thua','Hoàn thành':'s-ok','Đang thiếu':'s-thieu','Chưa xuất':'s-chua','Có thừa':'s-thua','Đủ':'s-ok','Thiếu':'s-thieu','Thừa':'s-thua'};
@@ -719,7 +839,7 @@ function renderDash(){const has=!!res;$('#noData').hidden=has;$('#dashBody').hid
  const S0=res.sites,c=k=>S0.filter(s=>s.status===k).length;
  let lp=0,la=0,ok=0,tl=0;S0.forEach(s=>s.items.forEach(it=>{lp+=it.p;la+=Math.min(it.a,it.p);tl++;if(it.st==='Đủ')ok++}));
  $('#kpis').innerHTML=[['','kTotal',S0.length,`${tl} ${t('hLines').toLowerCase()}`],['Hoàn thành','stHT',c('Hoàn thành'),''],['Đang thiếu','stDT',c('Đang thiếu'),''],['Chưa xuất','stCX',c('Chưa xuất'),''],['Có thừa','stCT',c('Có thừa'),''],['%','kPct',(lp?Math.round(la/lp*1000)/10:0)+'%',`${ok}/${tl} ${t('kLines')}`]]
-  .concat(plan.mats.some(m=>m.rec)?[['rec','kRec',S0.filter(s=>s.recStatus==='Đã thu đủ').length+'/'+S0.filter(s=>s.recStatus).length,(()=>{let p=0,a=0;S0.forEach(s=>s.recItems.forEach(it=>{p+=it.p;a+=Math.min(it.a,it.p)}));return (p?Math.round(a/p*1000)/10:0)+'% '+t('hRecPlan').toLowerCase()})()]]:[]).map(([k,l,v,s])=>`<div class="kpi" data-k="${k}" style="--c:${COL[k]||'var(--or)'}"><span>${esc(t(l))}</span><b>${esc(v)}</b><small>${esc(s)}</small></div>`).join('');
+  .concat([['age','Tồn tại CN quá hạn',agingRows(plan,res,new Date()).filter(r=>r.age>(cfg.ageWarn??15)).length,'vật tư × chi nhánh']]).concat(plan.mats.some(m=>m.rec)?[['rec','kRec',S0.filter(s=>s.recStatus==='Đã thu đủ').length+'/'+S0.filter(s=>s.recStatus).length,(()=>{let p=0,a=0;S0.forEach(s=>s.recItems.forEach(it=>{p+=it.p;a+=Math.min(it.a,it.p)}));return (p?Math.round(a/p*1000)/10:0)+'% '+t('hRecPlan').toLowerCase()})()]]:[]).map(([k,l,v,s])=>`<div class="kpi" data-k="${k}" style="--c:${COL[k]||'var(--or)'}"><span>${esc(t(l))}</span><b>${esc(v)}</b><small>${esc(s)}</small></div>`).join('');
  // donut
  const parts=['Hoàn thành','Đang thiếu','Có thừa','Chưa xuất'].map(k=>[k,c(k)]),tot=S0.length||1;let a0=-Math.PI/2,svg='';
  for(const [k,v] of parts){if(!v)continue;const a1=a0+v/tot*Math.PI*2,big=a1-a0>Math.PI?1:0,R=88,r=56,p=(a,rr)=>`${100+rr*Math.cos(a)} ${100+rr*Math.sin(a)}`;
@@ -731,7 +851,7 @@ function renderDash(){const has=!!res;$('#noData').hidden=has;$('#dashBody').hid
  $('#matBars').innerHTML=plan.mats.map((m,j)=>{let pp=0,aa=0,dz=0;res.sites.forEach(s=>{pp+=s.q[j];const it=s.all.find(x=>x.j===j);if(it)aa+=it.a});PROVS.forEach(p=>dz+=(m.rec?res.rz:res.dz)[p][j]);if(!pp)return'';
   const w=x=>Math.min(100,x/pp*100);return `<div class="mrow"><span>${m.rec?'<span class="tag s-thua">'+esc(t('tRec'))+'</span> ':''}${esc(m.name)}</span><div class="mbar"><i style="width:${w(dz)}%;background:color-mix(in srgb,var(--or) 30%,transparent)"></i><i style="width:${w(aa)}%;background:var(--or)"></i></div><span class="n">${fmt(aa)} / ${fmt(pp)}</span></div>`}).join('');
 }
-$('#kpis').onclick=e=>{const k=e.target.closest('.kpi');if(!k||k.dataset.k==='%')return;if(k.dataset.k==='rec'){stFilter='';rcFilter='';go('ctl');renderCtl();return}stFilter=k.dataset.k;go('ctl');renderCtl()};
+$('#kpis').onclick=e=>{const k=e.target.closest('.kpi');if(!k||k.dataset.k==='%')return;if(k.dataset.k==='rec'){stFilter='';rcFilter='';go('ctl');renderCtl();return}if(k.dataset.k==='age'){go('kt');setTimeout(()=>$('#agBody').scrollIntoView({behavior:'smooth'}),50);return}stFilter=k.dataset.k;go('ctl');renderCtl()};
 
 let dRows=[];
 function renderDumez(){if(!res){$('#dBody').innerHTML='';return}dRows=splitDumez(buildDumezRows(plan,res,cfg,choice,$('#dMode').value,exNames,dOver),plan,cfg.src||{});
@@ -777,13 +897,13 @@ $('#cDown').onclick=()=>{if(res)XLSX.writeFile(controlBook(plan,res),`Kiem_soat_
 function renderWarn(){if(!res){$('#warnBox').innerHTML='';$('#warnCnt').hidden=true;return}const W=res.warns,ex=Object.values(W.extraMat);
  const dzBad=[];PROVS.forEach(p=>{if(res.planProv[p])plan.mats.forEach((m,j)=>{const pl=res.planProv[p][j],d=res.dz[p][j];if(d>pl)dzBad.push([p,m.name,pl,d])})});
  const thua=[];res.sites.forEach(s=>s.items.forEach(it=>{if(it.st==='Thừa')thua.push([s.prov,s.code,plan.mats[it.j].name,it.p,it.a,it.dcs.join(', '),it.px.join(', ')])}));
- const ngoai={};res.outLines.forEach(e=>{const k=[e.flow,e.prov||'',e.site||'',e.mat,dcList(e.note).join(', ')].join('|');(ngoai[k]=ngoai[k]||[e.flow,e.prov||'',e.site||'',plan.mats[e.mat].name,0,dcList(e.note).join(', '),new Set()]);ngoai[k][4]+=e.qty;ngoai[k][6].add(e.px)});const ngoaiR=Object.values(ngoai).map(r=>{r[6]=[...r[6]].join(', ');return r});
+ const ngoai={};res.outLines.forEach(e=>{const k=[e.why,e.flow,e.prov||'',e.site||'',e.mat,dcList(e.note).join(', ')].join('|');(ngoai[k]=ngoai[k]||[(e.why||'QĐ khác')+' · '+e.flow,e.prov||'',e.site||'',plan.mats[e.mat].name,0,dcList(e.note).join(', ')||(e.why==='Trước ngày KH'?e.date:''),new Set()]);ngoai[k][4]+=e.qty;ngoai[k][6].add(e.px)});const ngoaiR=Object.values(ngoai).map(r=>{r[6]=[...r[6]].join(', ');return r});
  const rthua=[];res.sites.forEach(s=>s.recItems.forEach(it=>{if(it.st==='Thu thừa')rthua.push([s.prov,s.code,plan.mats[it.j].name,it.p,it.a,it.dcs.join(', '),it.px.join(', ')])}));
  const need={},sh={};splitDumez(buildDumezRows(plan,res,cfg,choice,'remain',exNames,{}),plan,cfg.src||{}).forEach(r=>{need[r.code]=(need[r.code]||0)+r.q;sh[r.code]=(sh[r.code]||0)+r.short});
  const R=plan.stockRot||{},stockBad=Object.keys(plan.stock).length||Object.keys(R).length?Object.keys(sh).filter(c=>sh[c]>0).map(c=>[c,plan.names[c]||exNames[c]||'',need[c],plan.stock[c]||0,R[c]||0,sh[c]]):[];
- const total=thua.length+dzBad.length+W.outPlan.length+W.byNote.length+stockBad.length+rthua.length+W.inOut.length;$('#warnCnt').hidden=!total;$('#warnCnt').textContent=total;
+ const total=(res.inferOn?0:(res.infer||[]).length)+thua.length+dzBad.length+W.outPlan.length+W.byNote.length+stockBad.length+rthua.length+W.inOut.length;$('#warnCnt').hidden=!total;$('#warnCnt').textContent=total;
  const box=(k,h,rows,lvl)=>`<details class="card" ${rows.length&&lvl?'open':''}><summary style="cursor:pointer;font-weight:700;font-size:15px">${esc(t(k))} <span class="tag ${rows.length?(lvl?'s-chua':'s-thieu'):'s-ok'}">${rows.length}</span></summary>${rows.length?`<div class="scroll" style="margin-top:10px;max-height:50vh"><table><thead><tr>${h.map(x=>`<th>${esc(x)}</th>`).join('')}</tr></thead><tbody>${rows.slice(0,500).map(r=>`<tr>${r.map(c=>typeof c==='number'?`<td class="n">${fmt(c)}</td>`:`<td>${esc(c)}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`:''}</details>`;
- $('#warnBox').innerHTML=box('w6',['Mã hàng','Tên hàng','Cần YC','Tồn NEW','Tồn ROT','Thiếu'],stockBad,1)+box('w1',['Tỉnh','Trạm','Vật tư','KH','Thực xuất','Theo QĐ','Phiếu'],thua,1)+box('w9',['Luồng','Tỉnh','Trạm','Vật tư','SL','QĐ ghi trên phiếu','Phiếu'],ngoaiR,0)+box('w2',['Tỉnh','Vật tư','KH','Đã chuyển'],dzBad,1)+
+ $('#warnBox').innerHTML=box('w6',['Mã hàng','Tên hàng','Cần YC','Tồn NEW','Tồn ROT','Thiếu'],stockBad,1)+box(res.inferOn?'Đã suy luận theo số lượng — phiếu QĐ khác khớp KH (đã tính vào kế hoạch)':'Phiếu QĐ khác nhưng số lượng khớp kế hoạch — cần xác nhận',['Trạm','Luồng','Số phiếu','Ngày','QĐ trên phiếu','Mã khớp','KH → phiếu'],(res.infer||[]).map(g=>[g.site,g.flow,g.px,g.date,g.dc,g.ok+'/'+g.n,g.cmp.map(x=>plan.mats[x.j].name.slice(0,26)+': '+fmt(x.plan)+' → '+fmt(x.qty)).join(' | ')]),res.inferOn?0:1)+box('w1',['Tỉnh','Trạm','Vật tư','KH','Thực xuất','Theo QĐ','Phiếu'],thua,1)+box('w9',['Lý do · luồng','Tỉnh','Trạm','Vật tư','SL','QĐ / ngày phiếu','Phiếu'],ngoaiR,0)+box('w2',['Tỉnh','Vật tư','KH','Đã chuyển'],dzBad,1)+
   box('w3',['Số phiếu','Kho xuất','Mã CT','Mã hàng','SL','Diễn giải'],W.outPlan.map(e=>[e.px,e.out,e.cons,e.code,e.qty,e.note]),1)+box('w4',['Số phiếu','Trạm','Mã hàng','SL','Diễn giải'],W.byNote.map(e=>[e.px,e.site,e.code,e.qty,e.note]),1)+
   box('w7',['Tỉnh','Trạm','Vật tư','KH thu hồi','Thực nhập','Theo QĐ','Phiếu nhập'],rthua,1)+box('w8',['Số phiếu','Kho nhập','Mã CT','Mã hàng','SL','Diễn giải'],W.inOut.map(e=>[e.px,e.out,e.cons,e.code,e.qty,e.note]),1)+
   box('w5',['Tỉnh','Trạm','Mã hàng','Tên hàng','SL','Phiếu'],ex.map(x=>[x.prov,x.site,x.code,x.name,x.qty,[...x.px].join(', ')]),0)}
@@ -812,6 +932,111 @@ $('#kQ').oninput=renderKt;
 $('#kDown').onclick=()=>{if(!res)return;const R=reportAoa(plan,res),wb=XLSX.utils.book_new();const ws=XLSX.utils.aoa_to_sheet(R.KhoTong_CN);XLSX.utils.book_append_sheet(wb,ws,'KhoTong_CN');
  const d=[['Số phiếu','Ngày','Nguồn','Kho xuất','Kho nhận','Tỉnh','Mã hàng','Tên hàng','SL','Diễn giải']];res.dzLines.forEach(e=>d.push([e.px,e.date,e.src,e.out,e.rcv,e.prov,e.code,e.name,e.qty,e.note]));XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet(d),'PhieuXuat_KhoTong');
  XLSX.writeFile(wb,`KhoTong_CN_${stamp()}.xlsx`)};
+
+/* ---------- QĐ đọc từ file kế hoạch ---------- */
+function renderDcBox(){const el=$('#dcBox');if(!el)return;const D=(plan&&plan.dcs)||[],cur=S(cfg.dc).split(/[,;\s]+/).filter(Boolean).map(k=>(k.match(/\d{5,7}/)||[k])[0]);
+ el.innerHTML=`<span class="mut">QĐ đọc được trong file kế hoạch:</span> `+(D.length?D.map(d=>{const n=(d.match(/\d{6}/)||[''])[0],on=cur.includes(n);return `<span class="tag ${on?'s-ok':'s-thua'}">${esc(d)}</span>${isAdmin()&&!on?` <button class="btn ghost sm" data-adddc="${esc(n)}">Theo dõi QĐ này</button>`:''}`}).join(' '):'<span class="mut">không có — nhập QĐ của kế hoạch vào ô "Từ khoá QĐ"</span>')}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-adddc]');if(!b)return;const L=S(cfg.dc).split(/[,;\s]+/).filter(Boolean);L.push(b.dataset.adddc);cfg.dc=[...new Set(L)].join(', ');renderCfg();cfgChanged()});
+
+/* ---------- Tuổi hàng tồn tại CN ---------- */
+const ageTag=a=>{const w=cfg.ageWarn??15,b=cfg.ageBad??30;return `<span class="tag ${a>b?'s-chua':a>w?'s-thieu':'s-ok'}">${a} ngày</span>`};
+let AG=[];
+function renderAging(){AG=res?agingRows(plan,res,new Date()):[];
+ $('#agBody').innerHTML=AG.map(r=>`<tr><td><b>${r.prov}</b></td><td>${r.kind==='Thu hồi'?'<span class="tag s-thua">Thu hồi</span>':'Lắp đặt'}</td><td>${esc(r.name)}</td><td class="n">${fmt(r.got)}</td><td class="n">${fmt(r.used)}</td><td class="n"><b>${fmt(r.pend)}</b></td><td>${fmtD(r.oldest)}</td><td class="n">${ageTag(r.age)}</td><td class="mut" style="font-size:12px">${esc(r.px.join(', '))}</td></tr>`).join('')||'<tr><td colspan="9" class="empty">Không có hàng tồn đọng tại chi nhánh</td></tr>'}
+
+/* ---------- Hàng tồn chi nhánh ---------- */
+let TON=[],tonOpen=new Set();
+function renderTon(){const w=cfg.ageWarn??15,b=cfg.ageBad??30;document.querySelectorAll('#p-ton .aw').forEach(x=>x.textContent=w);document.querySelectorAll('#p-ton .ab').forEach(x=>x.textContent=b);
+ TON=res?tonCnRows(plan,res,cfg,meta.planFile||'',new Date()):[];
+ const bad=TON.filter(r=>r.age>b).length;const c=$('#tonCnt');c.hidden=!bad;c.textContent=bad;
+ const sumQ=TON.reduce((a,r)=>a+r.pend,0),lots=TON.flatMap(r=>r.lots),qb=k=>lots.filter(l=>ageBucket(l.age,w,b)===k).reduce((a,l)=>a+l.q,0);
+ $('#tonKpis').innerHTML=[['Mặt hàng còn tồn',TON.length,''],['Tổng SL còn tồn',fmt(sumQ),''],['SL quá '+b+' ngày',fmt(qb('bad')),'bad'],['SL '+w+'–'+b+' ngày',fmt(qb('warn')),'warn'],['Tồn lâu nhất',(TON[0]?TON[0].age:0)+' ngày',TON[0]&&TON[0].age>b?'bad':'']].map(([l,v,k])=>`<div class="kpi" style="--c:${k==='bad'?'var(--bad)':k==='warn'?'var(--or)':'var(--info)'}"><span>${l}</span><b>${v}</b></div>`).join('');
+ const ps=[...new Set(TON.map(r=>r.prov))];
+ $('#tonProvBody').innerHTML=ps.map(p=>{const R=TON.filter(r=>r.prov===p),L=R.flatMap(r=>r.lots),q=k=>L.filter(l=>ageBucket(l.age,w,b)===k).reduce((a,l)=>a+l.q,0),t=R.reduce((a,r)=>a+r.pend,0)||1,o=q('ok'),wa=q('warn'),ba=q('bad');
+  return `<tr style="cursor:pointer" data-tprov="${p}"><td><b>${p}</b></td><td class="n">${R.length}</td><td class="n"><b>${fmt(R.reduce((a,r)=>a+r.pend,0))}</b></td><td class="n">${fmt(o)}</td><td class="n">${fmt(wa)}</td><td class="n" style="color:var(--bad)"><b>${fmt(ba)}</b></td><td class="n">${ageTag(Math.max(...R.map(r=>r.age)))}</td><td><div class="agebar"><i style="width:${o/t*100}%;background:var(--ok)"></i><i style="width:${wa/t*100}%;background:var(--or)"></i><i style="width:${ba/t*100}%;background:var(--bad)"></i></div></td></tr>`}).join('')||'<tr><td colspan="8" class="empty">Không có hàng tồn tại chi nhánh</td></tr>';
+ const tp=$('#tProv'),v=tp.value;tp.innerHTML='<option value="">Tất cả</option>'+ps.map(p=>`<option ${p===v?'selected':''}>${p}</option>`).join('');
+ const pl=$('#tPlan'),pv=pl.value,PL=[...new Set(TON.map(r=>r.plan))];pl.innerHTML='<option value="">Tất cả</option>'+PL.map(x=>`<option ${x===pv?'selected':''}>${esc(x)}</option>`).join('');
+ drawTon()}
+function tonFilter(){const p=$('#tProv').value,k=$('#tKind').value,pl=$('#tPlan').value,a=$('#tAge').value,q=$('#tQ').value.trim().toLowerCase(),w=cfg.ageWarn??15,b=cfg.ageBad??30;
+ return TON.filter(r=>(!p||r.prov===p)&&(!k||r.kind===k)&&(!pl||r.plan===pl)&&(!a||ageBucket(r.age,w,b)===a)&&(!q||(r.name+' '+r.codes+' '+r.lots.map(l=>l.px).join(' ')).toLowerCase().includes(q)))}
+function drawTon(){const R=tonFilter(),kt=k=>k==='Thu hồi'?'<span class="tag s-thua">Thu hồi</span>':k==='Ngoài KH'?'<span class="tag s-chua">Ngoài KH</span>':'<span class="tag s-ok">Lắp đặt</span>';
+ $('#tonBody').innerHTML=R.slice(0,800).map((r,i)=>{const id=r.prov+'|'+r.kind+'|'+r.plan+'|'+r.j,op=tonOpen.has(id);
+  return `<tr class="main" data-tid="${esc(id)}"><td><b>${r.prov}</b></td><td>${kt(r.kind)}</td><td class="mut" style="font-size:12px">${esc(r.plan)}${r.dcs&&r.kind!=='Ngoài KH'?'<br>Phiếu ghi: '+esc(r.dcs):''}</td><td style="font-size:12px">${esc(r.codes)}</td><td>${esc(r.name)}</td><td class="n">${fmt(r.got)}</td><td class="n">${fmt(r.used)}</td><td class="n"><b>${fmt(r.pend)}</b></td><td>${fmtD(r.oldest)}</td><td class="n">${ageTag(r.age)}</td><td class="n">${op?'▾':'▸'} ${r.lots.length}</td></tr>`+
+  (op?r.lots.map(l=>`<tr class="lot"><td></td><td colspan="2">${esc(l.px)}</td><td>${esc(l.src)}</td><td>QĐ: ${esc(l.dc||'—')}</td><td colspan="2"></td><td class="n">${fmt(l.q)}</td><td>${esc(l.date)}</td><td class="n">${ageTag(l.age)}</td><td></td></tr>`).join(''):'')}).join('')||'<tr><td colspan="11" class="empty">Không có dòng phù hợp</td></tr>'}
+['#tProv','#tKind','#tPlan','#tAge'].forEach(s=>$(s).addEventListener('change',drawTon));$('#tQ').addEventListener('input',drawTon);
+document.addEventListener('click',e=>{const r=e.target.closest('#tonBody tr.main');if(r){const id=r.dataset.tid;tonOpen.has(id)?tonOpen.delete(id):tonOpen.add(id);drawTon();return}
+ const p=e.target.closest('[data-tprov]');if(p){$('#tProv').value=p.dataset.tprov;drawTon();$('#tonBody').scrollIntoView({behavior:'smooth',block:'start'})}});
+$('#tDown').onclick=()=>{if(!res)return;const R=tonFilter(),wb=XLSX.utils.book_new(),w=cfg.ageWarn??15,b=cfg.ageBad??30;
+ const a1=[['BÁO CÁO HÀNG TỒN TẠI CHI NHÁNH'],['Kế hoạch: '+(meta.planFile||'')+(cfg.dc?' · QĐ '+cfg.dc:''),'','','Ngày lập: '+fmtD(new Date())],['Số ngày tính từ ngày kho tổng (Dumez/Madeline) xuất xuống CN; hàng thu hồi tính từ ngày CN nhận từ trạm'],[],
+  ['Chi nhánh','Loại','Kế hoạch / QĐ','Mã hàng','Tên hàng','Đã nhận','Đã xuất / chuyển','Còn tồn','Ngày xuất xuống CN sớm nhất','Số ngày tồn','Đánh giá','Phiếu còn tồn']];
+ R.forEach(r=>a1.push([r.prov,r.kind,r.plan,r.codes,r.name,r.got,r.used,r.pend,fmtD(r.oldest),r.age,{ok:'Trong hạn',warn:'Cần xử lý',bad:'Quá hạn'}[ageBucket(r.age,w,b)],r.lots.map(l=>l.px).join(', ')]));
+ const a2=[['Chi nhánh','Loại','Kế hoạch / QĐ','Mã hàng','Tên hàng','Số phiếu','Ngày xuất xuống CN','Nguồn','QĐ trên phiếu','SL còn tồn','Số ngày tồn']];R.forEach(r=>r.lots.forEach(l=>a2.push([r.prov,r.kind,r.plan,r.codes,r.name,l.px,l.date,l.src,l.dc,l.q,l.age])));
+ const a3=[['Chi nhánh','Số mặt hàng','SL còn tồn','≤'+w+' ngày',w+'–'+b+' ngày','>'+b+' ngày','Lâu nhất (ngày)']];[...new Set(R.map(r=>r.prov))].forEach(p=>{const X=R.filter(r=>r.prov===p),L=X.flatMap(r=>r.lots),q=k=>L.filter(l=>ageBucket(l.age,w,b)===k).reduce((a,l)=>a+l.q,0);a3.push([p,X.length,X.reduce((a,r)=>a+r.pend,0),q('ok'),q('warn'),q('bad'),Math.max(...X.map(r=>r.age))])});
+ const ws1=XLSX.utils.aoa_to_sheet(a1);ws1['!cols']=[{wch:8},{wch:10},{wch:34},{wch:14},{wch:50},{wch:9},{wch:12},{wch:9},{wch:14},{wch:9},{wch:11},{wch:40}];
+ XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet(a3),'TongHop_CN');XLSX.utils.book_append_sheet(wb,ws1,'TonCN_MatHang');XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet(a2),'TonCN_TungPhieu');
+ XLSX.writeFile(wb,'Bao_cao_hang_ton_CN_'+new Date().toISOString().slice(0,10)+'.xlsx')};
+
+/* ---------- Phiếu chưa khớp trạm: gán tay ---------- */
+function renderNs(){if(!res){$('#nsCard').innerHTML='';return}const g={};res.warns.noSite.forEach(e=>{(g[e.px]=g[e.px]||{px:e.px,date:e.date,out:e.out,cons:e.cons,note:e.note,items:{}});g[e.px].items[e.code]=(g[e.px].items[e.code]||0)+e.qty});
+ const L=Object.values(g),A=cfg.assign||{},asg=Object.keys(A);if(!L.length&&!asg.length){$('#nsCard').innerHTML='';return}
+ const dl=`<datalist id="siteList">${plan.sites.map(s=>`<option value="${esc(s.code)}">${esc(s.name)}</option>`).join('')}</datalist>`;
+ $('#nsCard').innerHTML=`<details class="card" ${L.length?'open':''}><summary style="cursor:pointer;font-weight:700;font-size:15px">Phiếu chưa khớp được trạm — gán tay <span class="tag ${L.length?'s-chua':'s-ok'}">${L.length}</span> <span class="mut" style="font-weight:400">· đã gán ${asg.length}</span></summary>
+ <p class="mut">Phiếu xuất vật tư kế hoạch nhưng mã công trình không phải mã trạm. Chọn trạm đúng rồi bấm Gán — tool tính phiếu đó vào trạm và tự lưu.</p>${dl}
+ <div class="scroll" style="max-height:50vh"><table><thead><tr><th>Số phiếu</th><th>Ngày</th><th>Kho xuất</th><th>Mã CT</th><th>Vật tư</th><th>Diễn giải</th><th>Gán vào trạm</th></tr></thead><tbody>${L.slice(0,300).map(r=>`<tr><td><b>${esc(r.px)}</b></td><td>${esc(r.date)}</td><td class="mut">${esc(r.out)}</td><td>${esc(r.cons)}</td><td class="mut" style="font-size:12px">${Object.entries(r.items).map(([c,q])=>esc(c)+' × '+fmt(q)).join('<br>')}</td><td class="mut" style="font-size:12px">${esc(r.note.slice(0,120))}</td><td>${isAdmin()?`<input type="text" list="siteList" data-asg="${esc(r.px)}" style="width:110px" placeholder="4XX000"> <button class="btn sm" data-asgb="${esc(r.px)}">Gán</button>`:''}</td></tr>`).join('')}</tbody></table></div>
+ ${asg.length?`<p class="mut" style="margin-top:10px">Đã gán: ${asg.map(k=>`${esc(k)} → <b>${esc(A[k])}</b>${isAdmin()?` <a href="#" data-unasg="${esc(k)}">bỏ</a>`:''}`).join(' · ')}</p>`:''}</details>`}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-asgb]');if(b){const px=b.dataset.asgb,i=document.querySelector(`[data-asg="${CSS.escape(px)}"]`),v=(i&&i.value||'').trim().toUpperCase();if(!plan.sites.some(s=>s.code===v))return toast('Mã trạm không có trong kế hoạch',true);cfg.assign={...(cfg.assign||{}),[px]:v};toast(`Đã gán ${px} → ${v}`);cfgChanged();return}
+ const u=e.target.closest('[data-unasg]');if(u){e.preventDefault();const A={...(cfg.assign||{})};delete A[u.dataset.unasg];cfg.assign=A;cfgChanged()}});
+
+/* ---------- Trang Chi nhánh ---------- */
+function cnData(p){const S0=res.sites.filter(s=>s.prov===p),kt=ktRows(plan,res).filter(r=>r.prov===p),ag=AG.filter(r=>r.prov===p),w=cfg.ageWarn??15;
+ const outL=res.outLines.filter(e=>e.prov===p),c=k=>S0.filter(s=>s.status===k).length;
+ return {S0,kt,ag,outL,n:S0.length,ht:c('Hoàn thành'),dt:c('Đang thiếu'),cx:c('Chưa xuất'),ct:c('Có thừa'),ktBad:kt.filter(r=>r.st!=='Đủ'),agOld:ag.filter(r=>r.age>w),
+  rcBad:S0.filter(s=>s.recStatus&&s.recStatus!=='Đã thu đủ')}}
+function cnMessage(p,d){const L=[];const today=fmtD(new Date());
+ L.push(`*NATCOM – Phòng QLTS*`,`Kính gửi Chi nhánh ${p},`,`Tình hình xuất hàng theo kế hoạch${cfg.dc?' QĐ '+cfg.dc:''} (cập nhật ${today}):`,'');
+ L.push(`1. Trạm: ${d.ht}/${d.n} hoàn thành · ${d.dt} đang thiếu · ${d.cx} chưa xuất${d.ct?` · ${d.ct} có thừa`:''}.`);
+ const top=d.S0.filter(s=>s.status!=='Hoàn thành').slice(0,15);if(top.length)L.push('   Trạm cần xuất tiếp: '+top.map(s=>s.code).join(', ')+(d.S0.length-d.ht>15?' …':''));
+ if(d.ktBad.length){L.push(`2. Hàng kho tổng về CN chưa đủ (${d.ktBad.length} vật tư):`);d.ktBad.slice(0,10).forEach(r=>L.push(`   - ${r.name}: KH ${fmt(r.plan)}, đã về ${fmt(r.done)}${r.done>r.plan?' (thừa '+fmt(r.done-r.plan)+')':''}`))}
+ if(d.agOld.length){L.push(`3. Hàng tồn tại CN quá ${cfg.ageWarn??15} ngày — đề nghị xuất ra trạm / chuyển về tổng kho:`);d.agOld.slice(0,10).forEach(r=>L.push(`   - ${r.name}: còn ${fmt(r.pend)}, ${r.age} ngày (${r.kind})`))}
+ if(d.rcBad.length)L.push(`4. Thu hồi chưa xong: ${d.rcBad.length} trạm (${d.rcBad.slice(0,12).map(s=>s.code).join(', ')}${d.rcBad.length>12?' …':''}).`);
+ if(d.outL.length)L.push(`5. Có ${d.outL.length} dòng phiếu ngoài kế hoạch (QĐ khác / trước ngày kế hoạch) — đề nghị kiểm tra lại.`);
+ L.push('','Đề nghị Chi nhánh rà soát, phản hồi Phòng QLTS. Trân trọng.');return L.join('\n')}
+function renderCn(){const sel=$('#cnProv'),v=sel.value;const ps=PROVS.filter(p=>res&&res.sites.some(s=>s.prov===p));sel.innerHTML=ps.map(p=>`<option ${p===v?'selected':''}>${p}</option>`).join('');
+ if(!res||!ps.length){$('#cnKpis').innerHTML='';$('#cnTodo').innerHTML='';$('#cnMsg').value='';$('#cnSites').innerHTML='';return}
+ const p=sel.value||ps[0],d=cnData(p);$('#cnPhone').textContent=cfg.prov[p]&&cfg.prov[p].wa?'WhatsApp: '+cfg.prov[p].wa:'Chưa có số WhatsApp — nhập ở trang Dữ liệu';
+ $('#cnKpis').innerHTML=[['Trạm hoàn thành',`${d.ht}/${d.n}`,'var(--ok)'],['Đang thiếu',d.dt,'var(--warn)'],['Chưa xuất',d.cx,'var(--bad)'],['Vật tư kho tổng→CN chưa đủ',d.ktBad.length,'var(--warn)'],[`Tồn tại CN > ${cfg.ageWarn??15} ngày`,d.agOld.length,'var(--bad)'],['Thu hồi chưa xong',d.rcBad.length,'var(--info)']].map(([l,v,c])=>`<div class="kpi" style="--c:${c}"><span>${esc(l)}</span><b>${esc(v)}</b></div>`).join('');
+ const T=[];if(d.cx+d.dt)T.push(`Xuất tiếp cho <b>${d.cx+d.dt}</b> trạm chưa hoàn thành.`);d.ktBad.filter(r=>r.st==='Chưa chuyển'||r.st==='Thiếu').slice(0,6).forEach(r=>T.push(`Đề nghị kho tổng chuyển <b>${fmt(r.plan-r.done)}</b> ${esc(r.name)}.`));
+ d.agOld.slice(0,6).forEach(r=>T.push(`${r.kind==='Thu hồi'?'Chuyển về tổng kho':'Xuất ra trạm'} <b>${fmt(r.pend)}</b> ${esc(r.name)} — tồn ${ageTag(r.age)}.`));if(d.rcBad.length)T.push(`Thu hồi tại <b>${d.rcBad.length}</b> trạm.`);if(d.outL.length)T.push(`Kiểm tra <b>${d.outL.length}</b> dòng phiếu ghi QĐ khác.`);
+ $('#cnTodo').innerHTML=T.map(x=>`<li>${x}</li>`).join('')||'<li class="mut">Không có việc tồn đọng.</li>';
+ if(!$('#cnMsg').dataset.edited||$('#cnMsg').dataset.p!==p){$('#cnMsg').value=cnMessage(p,d);$('#cnMsg').dataset.p=p;$('#cnMsg').dataset.edited=''}
+ $('#cnSites').innerHTML=d.S0.filter(s=>s.status!=='Hoàn thành'||(s.recStatus&&s.recStatus!=='Đã thu đủ')).map(s=>`<tr><td><b>${esc(s.code)}</b></td><td>${esc(s.name)}</td><td>${tag(s.status)}</td><td class="mut" style="font-size:12px">${s.items.filter(i=>i.a<i.p).map(i=>esc(plan.mats[i.j].name.slice(0,28))+' '+fmt(i.p-i.a)).join(' · ')}</td><td>${rtag(s.recStatus)}</td></tr>`).join('')}
+$('#cnMsg').oninput=()=>{$('#cnMsg').dataset.edited='1'};
+$('#cnWa').onclick=()=>{const p=$('#cnProv').value,ph=S(cfg.prov[p]&&cfg.prov[p].wa).replace(/\D/g,'');window.open(`https://wa.me/${ph}?text=${encodeURIComponent($('#cnMsg').value)}`,'_blank')};
+$('#cnCopy').onclick=async()=>{try{await navigator.clipboard.writeText($('#cnMsg').value);toast('Đã copy nội dung')}catch(e){$('#cnMsg').select();toast('Bấm Ctrl+C để copy',true)}};
+
+/* ---------- Báo cáo điều hành ---------- */
+function renderRep(){if(!res){$('#repBox').innerHTML='<p>Chưa có dữ liệu.</p>';return}const d=new Date(),S0=res.sites,kt=ktRows(plan,res);
+ const T=(h,rows)=>`<table><thead><tr>${h.map(x=>`<th>${esc(x)}</th>`).join('')}</tr></thead><tbody>${rows.map(r=>`<tr>${r.map(c=>typeof c==='number'?`<td class="n">${fmt(c)}</td>`:`<td>${esc(c)}</td>`).join('')}</tr>`).join('')}</tbody></table>`;
+ const prov=PROVS.filter(p=>S0.some(s=>s.prov===p));let lp=0,la=0;S0.forEach(s=>s.items.forEach(i=>{lp+=i.p;la+=Math.min(i.a,i.p)}));
+ const r1=prov.map(p=>{const L=S0.filter(s=>s.prov===p),c=k=>L.filter(s=>s.status===k).length;let pp=0,aa=0;L.forEach(s=>s.items.forEach(i=>{pp+=i.p;aa+=Math.min(i.a,i.p)}));return [p,L.length,c('Hoàn thành'),c('Đang thiếu'),c('Chưa xuất'),c('Có thừa'),(pp?Math.round(aa/pp*100):0)+'%']});
+ const r2=prov.map(p=>{const L=kt.filter(r=>r.prov===p);let pl=0,dn=0;L.forEach(r=>{pl+=r.plan;dn+=Math.min(r.done,r.plan)});return [p,L.filter(r=>r.st==='Đủ').length+'/'+L.length,L.filter(r=>r.st==='Thiếu').length,L.filter(r=>r.st==='Chưa chuyển').length,L.filter(r=>r.st==='Thừa').length,L.reduce((a,r)=>a+r.out,0),(pl?Math.round(dn/pl*100):0)+'%']});
+ const ag=AG.filter(r=>r.age>(cfg.ageWarn??15)).slice(0,20).map(r=>[r.prov,r.kind,r.name,r.pend,fmtD(r.oldest),r.age]);
+ const hasRec=plan.mats.some(m=>m.rec),R=hasRec?(reportAoa(plan,res).ThuHoi||[]).slice(1):[];
+ const r4=prov.map(p=>{const L=R.filter(r=>r[0]===p);const s=i=>L.reduce((a,r)=>a+(+r[i]||0),0);return [p,s(3),s(4),s(5),s(8),s(9)]});
+ const worst=prov.map(p=>({p,v:r1.find(r=>r[0]===p)})).sort((a,b)=>parseInt(a.v[6])-parseInt(b.v[6])).slice(0,3).map(x=>x.p);
+ $('#repBox').innerHTML=`<div class="rhead"><div><b>CÔNG TY NATCOM S.A</b><b>PHÒNG QUẢN LÝ TÀI SẢN</b>Số: ……/BC-QLTS</div><div><b>CỘNG HOÀ HAITI</b><b>Tự do – Bình đẳng – Bác ái</b><i>Port-au-Prince, ngày ${d.getDate()} tháng ${d.getMonth()+1} năm ${d.getFullYear()}</i></div></div>
+ <h1>BÁO CÁO TÌNH HÌNH XUẤT – THU HỒI VẬT TƯ THEO KẾ HOẠCH${cfg.dc?'<br>QUYẾT ĐỊNH '+esc(cfg.dc):''}</h1><p style="text-align:center"><i>Kế hoạch: ${esc(meta.planFile||'')} · Dữ liệu đến: ${esc(meta.savedAt||fmtD(d))}</i></p>
+ <h2>1. Tình hình chung</h2><p>Kế hoạch gồm <b>${S0.length}</b> trạm thuộc ${prov.length} chi nhánh. Đã hoàn thành xuất <b>${S0.filter(s=>s.status==='Hoàn thành').length}</b> trạm; khối lượng vật tư lắp đặt đã xuất đạt <b>${lp?Math.round(la/lp*1000)/10:0}%</b>. ${cfg.planDate?`Ngày kế hoạch ${cfg.planDate.split('-').reverse().join('/')}: chỉ tính phiếu ra/thu trạm từ ngày kế tiếp. `:''}Có ${res.outLines.length} dòng phiếu ngoài kế hoạch (QĐ khác hoặc trước ngày kế hoạch — không tính vào số liệu) và ${res.warns.noSite.length} dòng phiếu chưa khớp được trạm.</p>
+ <h2>2. Kho tổng (Dumez / Madeline) chuyển về chi nhánh</h2>${T(['Chi nhánh','Vật tư đủ','Thiếu','Chưa chuyển','Thừa','Ngoài KH (SL)','% khối lượng'],r2)}
+ <h2>3. Chi nhánh xuất ra trạm</h2>${T(['Chi nhánh','Số trạm','Hoàn thành','Đang thiếu','Chưa xuất','Có thừa','% khối lượng'],r1)}
+ ${hasRec?`<h2>4. Thu hồi sau thi công</h2>${T(['Chi nhánh','KH thu hồi','Đã thu về CN','Còn phải thu','Đã về tổng kho','Còn tại CN'],r4)}`:''}
+ <h2>${hasRec?5:4}. Hàng tồn đọng tại chi nhánh quá ${cfg.ageWarn??15} ngày</h2>${ag.length?T(['Chi nhánh','Loại','Vật tư','SL còn tồn','Nhận từ ngày','Số ngày'],ag):'<p>Không có.</p>'}
+ <h2>${hasRec?6:5}. Đề xuất</h2><ul><li>Các chi nhánh ${worst.join(', ')} có tiến độ xuất ra trạm thấp nhất — đề nghị đẩy nhanh thi công và báo cáo vướng mắc.</li><li>Kho tổng bổ sung các vật tư còn thiếu/chưa chuyển theo bảng mục 2; kiểm tra lại các phiếu thừa.</li><li>Chi nhánh xử lý dứt điểm hàng tồn quá hạn; hàng thu hồi chuyển về tổng kho Dumez / Madeline.</li><li>Rà soát các phiếu ghi QĐ khác và phiếu thiếu mã công trình để số liệu đúng kế hoạch.</li></ul>
+ <div class="rsign"><div>NGƯỜI LẬP</div><div>PHÒNG QUẢN LÝ TÀI SẢN</div></div>`}
+$('#repPrint').onclick=()=>{go('rep');setTimeout(()=>window.print(),200)};
+$('#repWord').onclick=()=>{const css='body{font:13pt "Times New Roman"}table{border-collapse:collapse;width:100%}td,th{border:1px solid #999;padding:3px 5px;font-size:11pt}h1{text-align:center;font-size:15pt;color:#0b2a5b}h2{font-size:13pt;color:#0b2a5b}.rhead{text-align:center}';
+ const html=`<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:w="urn:schemas-microsoft-com:office:word"><head><meta charset="utf-8"><style>${css}</style></head><body>${$('#repBox').innerHTML.replace('<div class="rhead">','<table style="border:0"><tr><td style="border:0;text-align:center">').replace(/<\/div><div><b>CỘNG HOÀ/,'</td><td style="border:0;text-align:center"><b>CỘNG HOÀ').replace(/(Port-au-Prince[^<]*<\/i>)<\/div><\/div>/,'$1</td></tr></table>')}</body></html>`;
+ const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\ufeff'+html],{type:'application/msword'}));a.download=`BaoCao_XuatHang_${stamp()}.doc`;document.body.appendChild(a);a.click();a.remove()};
 
 /* ---------- users ---------- */
 async function loadUsers(){if(!ONLINE||!isAdmin()){$('#uBody').innerHTML='';return}try{const j=await api('users');$('#uBody').innerHTML=j.users.map(u=>`<tr><td><b>${esc(u.username)}</b></td><td>${esc(u.name)}</td><td>${esc(u.role)}</td><td>${u.username===session.user.username?'':`<button class="btn ghost sm" data-del="${esc(u.username)}">${esc(t('del'))}</button>`}</td></tr>`).join('')}catch(e){toast(e.message,true)}}
