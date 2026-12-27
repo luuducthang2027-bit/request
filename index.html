@@ -1,12 +1,12 @@
 <!DOCTYPE html>
-<html lang="vi" data-q="request">
+<html lang="vi">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow">
+<meta name="viewport" content="width=device-width,initial-scale=1">
 <title>NATCOM – Yêu cầu xuất & Kiểm soát phiếu</title>
 <meta name="claude:search" content="Công cụ Phòng QLTS tạo file import yêu cầu xuất hàng từ kế hoạch triển khai trạm (kho tổng Dumez về chi nhánh, chi nhánh ra trạm) và đối chiếu phiếu xuất trong tổng xuất với kế hoạch, cảnh báo thiếu, thừa, chưa xuất. Có đăng nhập, ba ngôn ngữ, lưu dữ liệu chung trên Google Sheet. Sidebar tối, banner cam, biểu đồ tiến độ.">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-<script defer src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js" integrity="sha384-vtjasyidUo0kW94K5MXDXntzOJpQgBKXmE7e2Ga4LG0skTTLeBi97eFAXsqewJjw" crossorigin="anonymous"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
 <style>
 /* VOICE: cổng nghiệp vụ tập đoàn — gọn, chắc, rõ cảnh báo
    IDEA: sổ đối chiếu kế hoạch ↔ phiếu xuất
@@ -42,7 +42,6 @@ td.n,th.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
 .s-thua{background:color-mix(in srgb,var(--info) 15%,transparent);color:var(--info)}
 [hidden]{display:none!important}
 </style>
-<link rel="stylesheet" href="/assethome/qlts.css">
 </head>
 <body>
 
@@ -300,9 +299,9 @@ tr.det td{background:color-mix(in srgb,var(--or2) 45%,transparent);font-size:13p
 <section id="p-users" hidden>
  <div class="grid2">
   <div class="card"><h3 data-i="chPass">Đổi mật khẩu</h3>
-   <div class="row"><input type="password" id="pOld" data-ph="oldPass" placeholder="Mật khẩu cũ"><input type="password" id="pNew" data-ph="newPass" placeholder="Mật khẩu mới"><button class="btn" id="pSave" data-i="save">Lưu</button></div><div class="mut" id="pMsg"></div></div>
+   <div class="row"><input type="password" id="pOld" data-ph="oldPass" placeholder="Mật khẩu cũ"><input type="password" id="pNew" data-ph="newPass" placeholder="Mật khẩu mới" minlength="8" title="Tối thiểu 8 ký tự, có cả chữ và số"> <small class="mut">Tối thiểu 8 ký tự, có cả chữ và số · đổi xong các máy khác sẽ bị đăng xuất</small><button class="btn" id="pSave" data-i="save">Lưu</button></div><div class="mut" id="pMsg"></div></div>
   <div class="card" data-admin><h3 data-i="addUser">Thêm tài khoản</h3>
-   <div class="row"><input type="text" id="uU" data-ph="user" placeholder="Tài khoản" style="width:130px"><input type="text" id="uN" data-ph="fullName" placeholder="Họ tên" style="width:150px"><input type="password" id="uP" data-ph="pass" placeholder="Mật khẩu" style="width:130px"><select id="uR"><option value="user">user</option><option value="admin">admin</option></select><button class="btn" id="uAdd" data-i="add">Thêm</button></div><div class="mut" id="uMsg"></div></div>
+   <div class="row"><input type="text" id="uU" data-ph="user" placeholder="Tài khoản" style="width:130px"><input type="text" id="uN" data-ph="fullName" placeholder="Họ tên" style="width:150px"><input type="password" id="uP" data-ph="pass" placeholder="Mật khẩu" style="width:130px" minlength="8" title="Tối thiểu 8 ký tự, có cả chữ và số"><select id="uR"><option value="user">user</option><option value="admin">admin</option></select><button class="btn" id="uAdd" data-i="add">Thêm</button></div><div class="mut" id="uMsg"></div></div>
  </div>
  <div class="card" data-admin><h3 data-i="userList">Danh sách tài khoản</h3><div class="scroll"><table><thead><tr><th data-i="user">Tài khoản</th><th data-i="fullName">Họ tên</th><th data-i="role">Quyền</th><th></th></tr></thead><tbody id="uBody"></tbody></table></div>
   <p class="mut" data-i="roleHint">admin: nạp dữ liệu, cấu hình, quản lý tài khoản. user: xem, tải file YC và báo cáo.</p></div>
@@ -706,11 +705,13 @@ function initCfg(c){cfg=JSON.parse(JSON.stringify(DEF_CFG));if(c&&c.prov){Object
 
 /* ---------- login ---------- */
 $('#lform').onsubmit=async e=>{e.preventDefault();$('#lerr').textContent='';$('#lbtn').disabled=true;
- try{const j=await api('login',{username:$('#lu').value,password:$('#lp').value});session={token:j.token,user:j.user};store.set('session',session);$('#lp').value='';await enter()}
+ try{const j=await api('login',{username:$('#lu').value,password:$('#lp').value});session={token:j.token,user:j.user};store.set('session',session);store.set('act',Date.now());$('#lp').value='';await enter()}
  catch(err){$('#lerr').textContent=err.message}finally{$('#lbtn').disabled=false}};
 function doLogout(silent){if(session&&ONLINE&&!silent)api('logout').catch(()=>{});session=null;store.del('session');$('#app').hidden=true;$('#login').hidden=false}
 $('#logout').onclick=()=>doLogout();
-let idle;const IDLE_MIN=30;function bump(){clearTimeout(idle);if(ONLINE&&session)idle=setTimeout(()=>{doLogout();toast('Tự đăng xuất do không thao tác')},IDLE_MIN*60000)}
+let idle,lastW=0;const IDLE_MIN=30;function bump(){clearTimeout(idle);if(ONLINE&&session){const n=Date.now();if(n-lastW>30000){lastW=n;store.set('act',n)}idle=setTimeout(()=>{doLogout();toast('Tự đăng xuất do không thao tác')},IDLE_MIN*60000)}}
+// Mở lại trang sau hơn 30 phút không dùng (máy dùng chung) → bắt đăng nhập lại
+if(ONLINE&&session&&Date.now()-(store.get('act',0)||0)>IDLE_MIN*60000){session=null;store.del('session')}
 ['click','keydown','mousemove','touchstart'].forEach(ev=>document.addEventListener(ev,bump,{passive:true}));
 
 async function enter(){
