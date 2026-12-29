@@ -1,7 +1,8 @@
 <!DOCTYPE html>
-<html lang="vi">
+<html lang="en">
 <head>
 <meta charset="utf-8">
+<script src="/assethome/xlsx-en.js"></script>
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>NATCOM – Yêu cầu xuất & Kiểm soát phiếu</title>
 <meta name="claude:search" content="Công cụ Phòng QLTS tạo file import yêu cầu xuất hàng từ kế hoạch triển khai trạm (kho tổng Dumez về chi nhánh, chi nhánh ra trạm) và đối chiếu phiếu xuất trong tổng xuất với kế hoạch, cảnh báo thiếu, thừa, chưa xuất. Có đăng nhập, ba ngôn ngữ, lưu dữ liệu chung trên Google Sheet. Sidebar tối, banner cam, biểu đồ tiến độ.">
@@ -684,7 +685,8 @@ fImp:['②b Tổng nhập (Import_Summary)','②b Goods received (Import_Summary
 hEnough:['Đủ / thiếu hàng','Stock vs plan','Ase / manke'],enough:['Đủ hàng','Enough','Ase'],lack:['Thiếu','Short','Manke'],hStockRot:['Tồn ROT','ROT stock','Stòk ROT'],hSrc:['Kho xuất YC','Request source','Sous'],cRot:['Mã kho ROT','ROT warehouse code','Kòd ROT'],cRotName:['Tên kho ROT trong tổng xuất (regex)','ROT name in export (regex)','Non ROT'],srcAuto:['Tự động: NEW trước, thiếu lấy ROT','Auto: NEW first, then ROT','Oto: NEW anvan, apre ROT'],srcNew:['Chỉ NEW','NEW only','NEW sèlman'],srcRot:['Chỉ ROT','ROT only','ROT sèlman'],incShort:['Đưa cả phần thiếu tồn vào file','Include quantities above stock','Mete kantite ki manke'],
 saved:['Đã lưu lên Google Sheet','Saved to Google Sheet','Sove'],dataAt:['Dữ liệu cập nhật','Data updated','Done mete ajou'],
 };
-let lang=store.get('lang','vi');const LI={vi:0,en:1,ht:2};
+if(window.XLEN)XLEN.tri(T,0,1);
+let lang=store.get('lang','en');const LI={vi:0,en:1,ht:2};
 const t=k=>(T[k]||[k])[LI[lang]]||T[k]?.[0]||k;
 function applyLang(){document.documentElement.lang=lang;$$('[data-i]').forEach(e=>e.textContent=t(e.dataset.i));$$('[data-ph]').forEach(e=>e.placeholder=t(e.dataset.ph));
  $$('.langs').forEach(b=>b.innerHTML=['vi','en','ht'].map(l=>`<button type="button" data-l="${l}" class="${l===lang?'on':''}">${l.toUpperCase()}</button>`).join(''));setTitle();renderAll()}
